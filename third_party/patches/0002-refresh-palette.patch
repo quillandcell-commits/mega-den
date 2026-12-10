@@ -1,0 +1,56 @@
+diff --git a/source/libretro-interface.c b/source/libretro-interface.c
+index baeeb1b..25d1448
+--- a/source/libretro-interface.c
++++ b/source/libretro-interface.c
+@@ -231,6 +231,25 @@ static void ScanlineRenderedCallback_32Bit(void* const user_data, const cc_u8l*
+ 		*destination_pixel_pointer++ = colours.u32[*source_pixel_pointer++];
+ }
+ 
++/* Mega Den patch 0002: re-send every palette entry to the current colour callback.
++   The pixel-format callback is only chosen at the first scanline, so colours a game wrote
++   before that (e.g. a title screen's palette set once at boot) were converted with the
++   initial 0RGB1555 callback and showed wrong colours until rewritten. Loading a save state
++   also restores CRAM without re-converting it. */
++static void RefreshAllColours(void)
++{
++	cc_u16f i;
++
++	for (i = 0; i < CC_COUNT_OF(clownmdemu.vdp.state.cram); ++i)
++	{
++		const cc_u16f colour = clownmdemu.vdp.state.cram[i];
++
++		clownmdemu_callbacks.colour_updated((void*)clownmdemu_callbacks.user_data, (0 << 6) + i, colour | ((colour & 0x888) >> 3));
++		clownmdemu_callbacks.colour_updated((void*)clownmdemu_callbacks.user_data, (1 << 6) + i, colour >> 1);
++		clownmdemu_callbacks.colour_updated((void*)clownmdemu_callbacks.user_data, (2 << 6) + i, 0x888 + (colour >> 1));
++	}
++}
++
+ static void ScanlineRenderedCallback(void* const user_data, const cc_u16f scanline, const cc_u8l* const pixels, const cc_u16f left_boundary, const cc_u16f right_boundary, const cc_u16f screen_width, const cc_u16f screen_height)
+ {
+ 	/* At the start of the frame, update the screen width and height
+@@ -238,6 +257,7 @@ static void ScanlineRenderedCallback(void* const user_data, const cc_u16f scanli
+ 	if (scanline == 0)
+ 	{
+ 		struct retro_framebuffer frontend_framebuffer;
++		const VDP_ColourUpdatedCallback previous_colour_callback = clownmdemu_callbacks.colour_updated; /* Mega Den patch 0002 */
+ 
+ 		frontend_framebuffer.width = screen_width;
+ 		frontend_framebuffer.height = screen_height;
+@@ -294,6 +314,9 @@ static void ScanlineRenderedCallback(void* const user_data, const cc_u16f scanli
+ 		}
+ 
+ 		Geometry_SetScreenSize(screen_width, screen_height);
++
++		if (clownmdemu_callbacks.colour_updated != previous_colour_callback)
++			RefreshAllColours(); /* Mega Den patch 0002 */
+ 	}
+ 
+ 	/* Prevent mid-frame resolution changes from causing out-of-bound framebuffer accesses. */
+@@ -1177,6 +1200,7 @@ bool retro_unserialize(const void* const data, const size_t size)
+ 
+ 	ClownMDEmu_LoadState(&clownmdemu, &serialised_state->clownmdemu);
+ 	CDReader_LoadState(&cd_reader, &serialised_state->cd_reader);
++	RefreshAllColours(); /* Mega Den patch 0002 */
+ 	return true;
+ }
+ 

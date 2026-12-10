@@ -1,0 +1,22 @@
+#ifndef CHD_STREAM_WRAPPER_H
+#define CHD_STREAM_WRAPPER_H
+
+/* Namespace the functions to prevent a name collision when linking static libretro cores. */
+#define chdstream_open ClownCD_chdstream_open
+#define chdstream_open_core_file ClownCD_chdstream_open_core_file
+#define chdstream_open_core_file_callbacks ClownCD_chdstream_open_core_file_callbacks
+#define chdstream_close ClownCD_chdstream_close
+#define chdstream_read ClownCD_chdstream_read
+#define chdstream_getc ClownCD_chdstream_getc
+#define chdstream_gets ClownCD_chdstream_gets
+#define chdstream_tell ClownCD_chdstream_tell
+#define chdstream_rewind ClownCD_chdstream_rewind
+#define chdstream_seek ClownCD_chdstream_seek
+#define chdstream_get_size ClownCD_chdstream_get_size
+#define chdstream_get_track_start ClownCD_chdstream_get_track_start
+#define chdstream_get_frame_size ClownCD_chdstream_get_frame_size
+#define chdstream_get_first_track_sector ClownCD_chdstream_get_first_track_sector
+
+#include "real/chd_stream.h"
+
+#endif /* CHD_STREAM_WRAPPER_H */

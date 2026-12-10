@@ -1,0 +1,8 @@
+# Makefile object.
+/unity.o
+
+# Makefile compiled output.
+/clownmdemu_libretro.*
+
+# Typical CMake build directory.
+/build

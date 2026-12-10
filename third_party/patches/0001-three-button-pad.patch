@@ -1,0 +1,54 @@
+diff --git a/common/core/source/controller.c b/common/core/source/controller.c
+index 28c76bf..57e87ee 100644
+--- a/common/core/source/controller.c
++++ b/common/core/source/controller.c
+@@ -7,6 +7,16 @@ static cc_bool Controller_GetButtonBit(const Controller_Callback callback, const
+ 	return !callback((void*)user_data, controller_index, button);
+ }
+ 
++/* Mega Den patch 0001: a global switch between the 6-button pad (default) and the original
++   3-button pad. A few games misbehave with a 6-button pad attached (they read the extra
++   strobe states as button presses), so the frontend can plug in a 3-button pad instead. */
++static cc_bool controller_six_button_enabled = cc_true;
++
++void Controller_SetSixButtonEnabled(const cc_bool enabled)
++{
++	controller_six_button_enabled = enabled;
++}
++
+ void Controller_Initialise(Controller* const controller)
+ {
+ 	memset(controller, 0, sizeof(*controller));
+@@ -62,7 +72,7 @@ void Controller_Write(Controller* const controller, const cc_u8f value)
+ 	const cc_bool new_th_bit = (value & 0x40) != 0;
+ 
+ 	/* TODO: The 1us latch time! Doesn't Decap Attack rely on that? */
+-	if (new_th_bit && !controller->th_bit)
++	if (new_th_bit && !controller->th_bit && controller_six_button_enabled)
+ 	{
+ 		controller->strobes = (controller->strobes + 1) % 4;
+ 		controller->countdown = 1500; /* 1.5ms */
+diff --git a/common/core/source/controller.h b/common/core/source/controller.h
+index 3f09ebe..11c1447 100644
+--- a/common/core/source/controller.h
++++ b/common/core/source/controller.h
+@@ -29,6 +29,7 @@ typedef struct Controller
+ 	cc_bool th_bit;
+ } Controller;
+ 
++void Controller_SetSixButtonEnabled(cc_bool enabled); /* Mega Den patch 0001 */
+ void Controller_Initialise(Controller *controller);
+ cc_u8f Controller_Read(Controller *controller, cc_u8f controller_index, Controller_Callback callback, const void *user_data);
+ void Controller_Write(Controller *controller, cc_u8f value);
+diff --git a/source/libretro-interface.c b/source/libretro-interface.c
+index 773a58e..baeeb1b 100644
+--- a/source/libretro-interface.c
++++ b/source/libretro-interface.c
+@@ -695,6 +695,7 @@ static void UpdateOptions(const cc_bool only_update_flags)
+ 	clownmdemu.configuration.low_pass_filter_disabled         = !DoOptionBoolean("clownmdemu_lowpass_filter", "enabled");
+ 	clownmdemu.configuration.cd_add_on_enabled                =  DoOptionBoolean("clownmdemu_cd_addon", "enabled");
+ 	clownmdemu.controller_manager.configuration.protocol      =  DoOptionInputProtocol("clownmdemu_input_protocol");
++	Controller_SetSixButtonEnabled(!DoOptionBoolean("clownmdemu_controller_type", "3button")); /* Mega Den patch 0001 */
+ 	clownmdemu.vdp.configuration.sprites_disabled             =  DoOptionBoolean("clownmdemu_disable_sprite_plane", "enabled");
+ 	clownmdemu.vdp.configuration.window_disabled              =  DoOptionBoolean("clownmdemu_disable_window_plane", "enabled");
+ 	clownmdemu.vdp.configuration.planes_disabled[0]           =  DoOptionBoolean("clownmdemu_disable_plane_a", "enabled");
