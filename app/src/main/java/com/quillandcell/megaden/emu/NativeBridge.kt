@@ -51,6 +51,9 @@ object NativeBridge {
     /** Hide the blank 8-pixel column at the left edge of the picture. Any thread. */
     @JvmStatic external fun nativeSetCropLeft(on: Boolean)
 
+    /** One frame of run-ahead (lower input lag, ~2x CPU). Any thread. */
+    @JvmStatic external fun nativeSetRunAhead(on: Boolean)
+
     // Input: [mask] uses the PadBits bits (Mega Drive buttons on libretro bit numbers).
     @JvmStatic external fun nativeSetButtons(port: Int, mask: Int)
     /** PadBits that auto-fire while held (15 presses a second). */

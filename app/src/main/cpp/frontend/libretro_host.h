@@ -121,6 +121,12 @@ public:
     void setAudioMuted(bool muted) { audioMuted_.store(muted); }
     // Hide the 8-pixel column at the left edge that many Mega Drive games leave blank.
     void setCropLeft(bool on) { cropLeft_.store(on, std::memory_order_relaxed); }
+    // Run-ahead (1 frame, done by the frontend since ClownMDEmu has no such option): each
+    // runFrame() runs the real frame with video hidden, saves the state, runs one frame
+    // further with sound hidden (that picture is shown), then restores the state. Input shows up
+    // one frame sooner; costs ~2x CPU plus a state save/load (~0.4 ms on a desktop).
+    void setRunAhead(bool on) { runAhead_.store(on, std::memory_order_relaxed); }
+    bool runAhead() const { return runAhead_.load(std::memory_order_relaxed); }
 
     double fps() const { return avInfo_.timing.fps; }
     // The rate audio arrives in audio() at: the core's own rate, or kOutputRate when the core's
@@ -198,6 +204,10 @@ private:
     void applyPortDevices();
     std::atomic<bool> audioMuted_{false};
     std::atomic<bool> cropLeft_{false};
+    std::atomic<bool> runAhead_{false};
+    bool hideVideo_ = false;   // emulation thread only (run-ahead's hidden passes)
+    bool hideAudio_ = false;
+    std::vector<uint8_t> runAheadState_;
     std::atomic<uint64_t> framesRun_{0};
 
     void configureAudio();

@@ -190,6 +190,8 @@ DEN_JNI(void, nativeSetTurbo)(JNIEnv*, jobject, jint mask) {
 
 DEN_JNI(void, nativeSetCropLeft)(JNIEnv*, jobject, jboolean on) { host().setCropLeft(on); }
 
+DEN_JNI(void, nativeSetRunAhead)(JNIEnv*, jobject, jboolean on) { host().setRunAhead(on); }
+
 DEN_JNI(void, nativeSetPortDevice)(JNIEnv*, jobject, jint port, jint device) {
     host().setPortDevice(port, static_cast<unsigned>(device));
 }

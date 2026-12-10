@@ -1,5 +1,6 @@
 package com.quillandcell.megaden.data.library
 
+import androidx.core.net.toUri
 import com.quillandcell.megaden.rom.RomFormats
 import com.quillandcell.megaden.rom.MegaCd
 import android.provider.DocumentsContract
@@ -78,7 +79,7 @@ class LibraryRepository(
     /** Forgets a folder: its games leave the library (battery saves stay on the device). */
     suspend fun removeFolder(folder: RomFolderEntity) = withContext(Dispatchers.IO) {
         db.romFolders().delete(folder)
-        runCatching { resolver.releasePersistableUriPermission(Uri.parse(folder.treeUri), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        runCatching { resolver.releasePersistableUriPermission(folder.treeUri.toUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         Unit
     }
 
@@ -95,7 +96,7 @@ class LibraryRepository(
                     _scanStatus.update { it.copy(running = true, folderName = folder.displayName, filesChecked = 0) }
                     try {
                         val result = withContext(Dispatchers.IO) {
-                            scanner.scanFolder(folder.id, SafDocumentTree(resolver, Uri.parse(folder.treeUri))) { n ->
+                            scanner.scanFolder(folder.id, SafDocumentTree(resolver, folder.treeUri.toUri())) { n ->
                                 if (n % 25 == 0) _scanStatus.update { it.copy(filesChecked = n) }
                             }
                         }
@@ -164,8 +165,8 @@ class LibraryRepository(
         if (RomFormats.extensionOf(game.fileName) != "cue") return@withContext emptyList()
         val folder = game.folderId?.let { id -> db.romFolders().all().firstOrNull { it.id == id } }
             ?: throw IOException("Add the folder that holds ${game.fileName} and its tracks (a .cue can't be opened on its own)")
-        val treeUri = Uri.parse(folder.treeUri)
-        val cueUri = Uri.parse(game.documentUri)
+        val treeUri = folder.treeUri.toUri()
+        val cueUri = game.documentUri.toUri()
         val cue = resolver.openInputStream(cueUri)?.use { it.readBytes().toString(Charsets.UTF_8) }
             ?: throw IOException("Couldn't open ${game.fileName}")
         val cueId = DocumentsContract.getDocumentId(cueUri)
@@ -175,7 +176,7 @@ class LibraryRepository(
         MegaCd.cueFiles(cue).map { name ->
             val doc = siblings.firstOrNull { !it.isDirectory && it.name.equals(name, ignoreCase = true) }
                 ?: throw IOException("${game.fileName} needs \"$name\", which isn't in the same folder")
-            name to Uri.parse(doc.uri)
+            name to doc.uri.toUri()
         }
     }
 

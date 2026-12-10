@@ -1,5 +1,6 @@
 package com.quillandcell.megaden.ui
 
+import androidx.core.net.toUri
 import android.app.Activity
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -93,9 +94,9 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
                 if (isDisc) {
                     // Mega CD: linked, not copied; patches don't apply to discs.
                     val tracks = app.library.discTracks(game)
-                    app.romImporter.prepareDisc(Uri.parse(game.documentUri), game.fileName, game.saveName, game.displayTitle, tracks)
+                    app.romImporter.prepareDisc(game.documentUri.toUri(), game.fileName, game.saveName, game.displayTitle, tracks)
                 } else {
-                    app.romImporter.prepareFromUri(Uri.parse(game.documentUri), game.fileName, saveName, game.displayTitle, patch)
+                    app.romImporter.prepareFromUri(game.documentUri.toUri(), game.fileName, saveName, game.displayTitle, patch)
                 }
             }
         }
@@ -226,6 +227,8 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
     fun addMouseMotion(dx: Int, dy: Int) = session.addMouseMotion(dx, dy)
     fun setMouseButtons(buttons: Int) = session.setMouseButtons(buttons)
     fun afterDelay(ms: Long, block: () -> Unit) = viewModelScope.launch { kotlinx.coroutines.delay(ms); block() }
+
+    fun setTiltMask(mask: Int) = session.setTiltMask(mask)
 
     fun onTouch(state: TouchState) {
         session.setTouchMask(state.buttons)

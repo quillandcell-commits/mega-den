@@ -493,7 +493,8 @@ class EmulatorSession(
     }
 
     private fun applyCoreOptions(d: DisplaySettings) {
-        // (ClownMDEmu has no overscan or run-ahead options; picture options are in the renderer.)
+        // Run-ahead is done by our frontend (ClownMDEmu has no such option).
+        NativeBridge.nativeSetRunAhead(d.runAhead)
     }
 
     /** Sound / picture options the core handles itself (global preferences). */
@@ -568,6 +569,12 @@ class EmulatorSession(
         if (touchMask.getAndSet(mask) != mask) pushInput()
     }
 
+    /** D-pad bits from tilting the phone (player 1, added to touch and controller input). */
+    private val tiltMask = AtomicInteger(0)
+    fun setTiltMask(mask: Int) {
+        if (tiltMask.getAndSet(mask) != mask) pushInput()
+    }
+
     /** [player] 0 = player 1 ... 4 = player 5. The core asks for player n as input port n. */
     fun setGamepadMask(player: Int, mask: Int) {
         if (player !in 0 until MAX_PLAYERS) return
@@ -576,13 +583,14 @@ class EmulatorSession(
 
     private fun clearInput() {
         touchMask.set(0)
+        tiltMask.set(0)
         for (i in 0 until MAX_PLAYERS) gamepadMasks.set(i, 0)
         pushInput()
     }
 
     private fun pushInput() {
         if (!coreReady) return
-        NativeBridge.nativeSetButtons(0, touchMask.get() or gamepadMasks.get(0))
+        NativeBridge.nativeSetButtons(0, touchMask.get() or tiltMask.get() or gamepadMasks.get(0))
         for (i in 1 until MAX_PLAYERS) NativeBridge.nativeSetButtons(i, gamepadMasks.get(i))
     }
 

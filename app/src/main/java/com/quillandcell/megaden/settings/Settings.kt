@@ -44,6 +44,8 @@ data class AppPreferences(
     val consoleSoundFilter: Boolean = true,
     /** Widescreen hack: extra 16-pixel columns each side (0 = off). Experimental: some games glitch. */
     val widescreenTiles: Int = 0,
+    /** Tilt the phone to press the D-pad (touch controls only). */
+    val tiltDpad: Boolean = false,
     /** Colour style of the touch controls (TouchTheme name). */
     val touchTheme: String = "LAVENDER",
     val pictureLandscape: PicturePlacement = PicturePlacement.LANDSCAPE_DEFAULT,
@@ -104,6 +106,7 @@ class GlobalSettings(context: Context) {
             bluetoothAudio = prefs.getBoolean("bluetooth_audio", false),
             consoleSoundFilter = prefs.getBoolean("console_sound_filter", true),
             widescreenTiles = prefs.getInt("widescreen_tiles", 0).coerceIn(0, 12),
+            tiltDpad = prefs.getBoolean("tilt_dpad", false),
         )
         set(v) = prefs.edit {
             putBoolean("rewind", v.rewindEnabled)
@@ -122,6 +125,7 @@ class GlobalSettings(context: Context) {
             putBoolean("bluetooth_audio", v.bluetoothAudio)
             putBoolean("console_sound_filter", v.consoleSoundFilter)
             putInt("widescreen_tiles", v.widescreenTiles)
+            putBoolean("tilt_dpad", v.tiltDpad)
         }
 
     /** The first-run "how it works" cards have been seen (or skipped). */

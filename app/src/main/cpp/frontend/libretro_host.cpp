@@ -200,7 +200,19 @@ void LibretroHost::runFrame() {
     if (!gameLoaded_) return;
     if (overridesPending_.load()) applyOverrides();
     if (portDevicesPending_.load()) applyPortDevices();
-    api_.run();
+    if (runAhead_.load(std::memory_order_relaxed) && !rewindActive_) {
+        hideVideo_ = true;                  // 1) the real frame: its sound plays, picture hidden
+        api_.run();
+        hideVideo_ = false;
+        if (serialize(runAheadState_)) {
+            hideAudio_ = true;              // 2) one frame ahead: picture shown, sound dropped
+            api_.run();
+            hideAudio_ = false;
+            unserialize(runAheadState_.data(), runAheadState_.size());  // 3) back on the timeline
+        }
+    } else {
+        api_.run();
+    }
     framesRun_.fetch_add(1);
     if (++framesSinceAutoFlush_ >= kAutoFlushFrames) {
         framesSinceAutoFlush_ = 0;
@@ -483,6 +495,7 @@ bool LibretroHost::onEnvironment(unsigned cmd, void* data) {
 void LibretroHost::onVideo(const void* data, unsigned width, unsigned height, size_t pitch) {
     if (!data) return;  // duplicate frame: keep showing the previous one
     LibretroHost& h = get();
+    if (h.hideVideo_) return;
     Frame& f = h.frames_.backFrame();
     if (h.cropLeft_.load(std::memory_order_relaxed) && width >= 256) {
         // Skip the leftmost 8 pixels (the column games blank while scrolling).
@@ -525,6 +538,7 @@ void LibretroHost::onAudioSample(int16_t left, int16_t right) {
 
 size_t LibretroHost::onAudioBatch(const int16_t* data, size_t frames) {
     LibretroHost& h = get();
+    if (h.hideAudio_) return frames;  // run-ahead's look-ahead frame (keeps the resampler continuous)
     if (h.resampler_.active()) {
         // Always resample (keeps the filter's history continuous), even while muted.
         h.resampler_.process(data, frames, h.resampled_);

@@ -122,6 +122,9 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
 
             StatusBadge(running, vm, Modifier.align(Alignment.TopCenter).windowInsetsPadding(cutout).padding(top = 12.dp))
 
+            // Tilt to steer: only with touch controls, and paused while a menu is open.
+            TiltDpadEffect(enabled = running.prefs.tiltDpad && touchVisible && !running.paused, onMask = vm::setTiltMask)
+
             if (!editingLayout) {
                 val visible = when {
                     touchVisible -> buildSet {

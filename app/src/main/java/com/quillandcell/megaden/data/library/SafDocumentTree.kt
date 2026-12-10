@@ -1,5 +1,6 @@
 package com.quillandcell.megaden.data.library
 
+import androidx.core.net.toUri
 import android.content.ContentResolver
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -18,7 +19,7 @@ class SafDocumentTree(private val resolver: ContentResolver, private val treeUri
         DocumentsContract.buildDocumentUriUsingTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri)).toString()
 
     override fun listChildren(dirUri: String): List<DocEntry> {
-        val parentId = DocumentsContract.getDocumentId(Uri.parse(dirUri))
+        val parentId = DocumentsContract.getDocumentId(dirUri.toUri())
         val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentId)
         val cursor = try {
             resolver.query(childrenUri, PROJECTION, null, null, null)
@@ -46,7 +47,7 @@ class SafDocumentTree(private val resolver: ContentResolver, private val treeUri
     }
 
     override fun open(fileUri: String): InputStream = try {
-        resolver.openInputStream(Uri.parse(fileUri)) ?: throw IOException("Couldn't open file")
+        resolver.openInputStream(fileUri.toUri()) ?: throw IOException("Couldn't open file")
     } catch (e: SecurityException) {
         throw IOException("No permission for this file any more", e)
     }

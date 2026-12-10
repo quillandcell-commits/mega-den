@@ -236,6 +236,11 @@ fun QuickMenu(
                 if (controllers.isEmpty()) "No controller connected" else "Connected: ${controllers.joinToString { it.name }}",
                 p.touchWithController,
             ) { on -> vm.updatePrefs { it.copy(touchWithController = on) } }
+            SettingSwitch(
+                "Tilt to steer",
+                "Tilt the phone to press the D-pad. Hold it the way you like when you turn this on or open a game: that's level.",
+                p.tiltDpad,
+            ) { on -> vm.updatePrefs { it.copy(tiltDpad = on) } }
             SettingSwitch("Diagonal assist", "Makes D-pad diagonals easier to hit", p.diagonalAssist) { on ->
                 vm.updatePrefs { it.copy(diagonalAssist = on) }
             }
@@ -315,6 +320,11 @@ fun QuickMenu(
 
             // ------------------------------------------------------------ advanced
             Section("Advanced")
+            SettingSwitch(
+                "Run-ahead (1 frame)",
+                "Cuts one frame of input lag. Uses about twice the battery and CPU.",
+                d.runAhead,
+            ) { on -> vm.updateDisplay { it.copy(runAhead = on) } }
             SettingSwitch(
                 "Console sound filter",
                 "The console's own soft low-pass filter, like the real hardware. Turn off for crisper, brighter sound.",

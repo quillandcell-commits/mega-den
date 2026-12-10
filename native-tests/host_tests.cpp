@@ -656,6 +656,47 @@ int main(int argc, char** argv) {
         CHECK(host.framesRun() > 0, "core stopped");
     });
 
+    runTest("CROP: hiding the left border drops exactly 8 columns", [&] {
+        const Frame* full = runFrames(host, 2);
+        std::vector<uint16_t> row(full->pixels.begin() + 100 * full->width, full->pixels.begin() + 101 * full->width);
+        host.setCropLeft(true);
+        const Frame* f = runFrames(host, 1);
+        CHECK(f->width == 312 && f->height == 224, "cropped frame %dx%d", f->width, f->height);
+        host.setCropLeft(false);
+        CHECK(runFrames(host, 1)->width == 320, "uncropped again");
+    });
+
+    runTest("RUN-AHEAD: the picture is one frame ahead, the timeline and sound are unchanged", [&] {
+        runFrames(host, 5);
+        std::vector<uint8_t> start;
+        CHECK(host.serialize(start), "serialize");
+        // Reference: frames 1..6 without run-ahead.
+        std::vector<uint64_t> ref;
+        for (int i = 0; i < 6; ++i) ref.push_back(frameHash(*runFrames(host, 1)));
+        std::vector<uint8_t> refEnd;
+        host.serialize(refEnd);
+        CHECK(host.unserialize(start.data(), start.size()), "unserialize");
+        drainAudio(host.audio());
+        host.setRunAhead(true);
+        const uint64_t before = host.framesRun();
+        int ahead = 0;
+        for (int i = 0; i < 5; ++i) ahead += frameHash(*runFrames(host, 1)) == ref[i + 1];
+        const size_t audioFrames = drainAudio(host.audio()).frames;
+        std::vector<uint8_t> raEnd;
+        host.serialize(raEnd);
+        // After 5 run-ahead frames the timeline is at frame 5 (= reference state after 5 frames).
+        CHECK(host.unserialize(start.data(), start.size()), "unserialize 2");
+        host.setRunAhead(false);
+        runFrames(host, 5);
+        std::vector<uint8_t> ref5;
+        host.serialize(ref5);
+        std::fprintf(stderr, "       %d/5 shown frames were one ahead; %zu audio frames for 5 frames\n", ahead, audioFrames);
+        CHECK(ahead == 5, "only %d of 5 frames were one frame ahead", ahead);
+        CHECK(host.framesRun() - before >= 5, "frames counted");
+        CHECK(raEnd == ref5, "run-ahead changed the game's timeline");
+        CHECK(audioFrames > 3500 && audioFrames < 4500, "audio frames %zu (expect ~4000 for 5 frames)", audioFrames);
+    });
+
     runTest("REGION: switching to PAL changes the frame rate; back to NTSC restores it", [&] {
         host.setOption("clownmdemu_tv_standard", "pal");
         runFrames(host, 2);
