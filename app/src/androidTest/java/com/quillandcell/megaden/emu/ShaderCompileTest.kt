@@ -38,7 +38,7 @@ class ShaderCompileTest {
         try {
             assertTrue(EGL14.eglMakeCurrent(display, surface, surface, context))
             val (okMask, glError) = NativeBridge.nativeCompileShadersForTest().toList()
-            assertEquals("shader programs that compiled (bit per shader; logcat tag 16BitDen has the errors)", 0b1111, okMask)
+            assertEquals("shader programs that compiled (bit per shader; logcat tag MegaDen has the errors)", 0b1111, okMask)
             assertEquals("GL error while drawing", 0, glError)
         } finally {
             EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)

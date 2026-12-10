@@ -4,7 +4,7 @@
 
 #if defined(__ANDROID__)
 #include <android/log.h>
-#define DEN_LOG_TAG "16BitDen"
+#define DEN_LOG_TAG "MegaDen"
 #if defined(NDEBUG)
 // Release builds: only warnings and errors reach logcat (no paths or game names in logs).
 #define DEN_LOGD(...) ((void)0)
