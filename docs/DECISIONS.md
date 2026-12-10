@@ -87,10 +87,25 @@ RAR-compatible software and is widely considered incompatible with the GPL famil
 AGPL combined work, so .rar is not opened; instead the library explains "RAR archives can't be
 opened: extract the game or re-pack it as .zip or .7z". Cartridge Den (not GPL) can keep junrar.
 
-## D10. Things deliberately not done tonight
-* **Mega CD**: the core supports it with the player's own BIOS, but it needs a BIOS import
-  screen, .cue/.chd handling (multi-file discs through SAF) and a different library scanner. Listed
-  as the top next feature in PROGRESS.md.
+## D10. Mega CD: added, with no BIOS needed
+* ClownMDEmu ships Clownacy's own open-source Mega CD boot ROM (clownmdemu-mcd-boot) inside
+  the core, so CD games boot **without a Sega BIOS** (MD.emu, RetroArch and Lemuroid all require
+  the player to find one).
+* Discs are never copied: `RomImporter.prepareDisc` opens each file through the SAF grant and
+  links it into `cache/run/disc/` as a symlink to `/proc/self/fd/N` (the fds stay open while the
+  game runs). A .cue is copied (tiny) with its FILE lines flattened to plain names; its tracks are
+  found next to it in the library folder (`LibraryRepository.discTracks`).
+* Scanner: .iso and .cue+.bin are recognised by "SEGADISCSYSTEM" in the first sector, and read
+  the disc's Mega Drive-style header (title, region). .chd is compressed, so in a folder scan it
+  counts as a CD game only when its folder path says so ("Sega CD", "Mega CD", "SCD", "MCD"...);
+  other discs are counted for Disc Den ("Found N games for ..."). A .chd/.iso opened on its own
+  is always accepted; a lone .cue asks for its folder. CD in-game saves (backup RAM) are written
+  by the core itself into the saves folder.
+* Not yet verified on a device with real discs (no commercial discs here); JVM tests cover
+  detection, cue parsing and the scanner. Symlinks to /proc/self/fd work for local storage and
+  SD cards; cloud-only providers that give pipe fds won't work (clear error message).
+
+## D11. Things deliberately not done tonight
 * **Run-ahead**: bsnes did it as a core option; ClownMDEmu has none. A frontend run-ahead
   (serialize / run / restore each frame) is feasible with the 0.4 ms state cost; switch hidden.
 * **Real-device testing**: everything is verified with host tests, JVM tests and Gradle builds;

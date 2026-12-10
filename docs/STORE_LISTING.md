@@ -1,99 +1,98 @@
-# 16-Bit Den — Play Store listing & release checklist
+# Mega Den — Play Store listing & release checklist
 
 Draft for review. Publisher: Quill and Cell LLC. Package: `com.quillandcell.megaden`.
+Recommended edition for v1.0: **paid** (`bundlePaidRelease`, no billing SDK) at **$4.99**, the same
+price point as MD.emu, with more features (see COMPETITORS.md).
 
 ## Listing text
 
-**App name (30):** `16-Bit Den: Retro Emulator`
+**App name (30):** `Mega Den: Retro 16-bit Emulator`
 
 **Short description (80):**
-`Accurate 16-bit console emulator. Bring your own games. No ads, no tracking.`
+`16-bit console emulator with a real 6-button pad. Bring your own games. No ads.`
 
 **Full description:**
 
-> 16-Bit Den plays your own 16-bit console game files with near-perfect accuracy, powered by the
-> open-source bsnes engine.
+> Mega Den plays your own 16-bit console game files, powered by the open-source ClownMDEmu engine,
+> with the comfort features modern players expect.
 >
-> **Accurate.** Built on bsnes, one of the most accurate engines available, including enhancement chips such as
-> Super FX, SA-1, DSP and Cx4.
+> **Made for the 16-bit era's 3- and 6-button pads.** The touch pad has the classic rising row of
+> A B C, plus X Y Z and Mode when a game uses the 6-button pad (picked automatically from the game
+> file, or set per game). Roll your thumb from B to B+C without lifting; A and C never get hit by
+> accident. Drag every control where you want it, change size and see-through, turn on haptics and
+> diagonal assist, or turbo any button.
 >
-> **Comfortable.** A full-size touch pad that you can rearrange, with diagonal assist, haptics, turbo
-> buttons, tap-to-hold L / R and four colour styles. Bluetooth and USB controllers are detected and can be
-> remapped, with quick-save / quick-load buttons, 2 players, or up to 5 with the multitap. Light-gun games:
-> touch the picture to aim and fire. Mouse games: slide and tap on the picture. Browse your library
-> with a controller too, and the home screen puts the game you played last one tap away, right where you
-> left off. Phones, tablets, foldables and handhelds are all supported.
+> **Controllers and friends.** Bluetooth and USB controllers are detected, with sensible layouts for
+> Xbox, PlayStation and 8BitDo pads and full remapping. Two players, or up to four with the Team Player
+> or 4 Way Play multitap. Quick save / load and rewind on controller buttons.
 >
-> **Your files, as they are.** Plays .sfc, .smc, .fig and .swc game files, also inside .zip or .7z
-> archives. Cheat files from RetroArch and Snes9x (.cht) import in one tap.
+> **CD games too, no BIOS hunting.** Plays games for the console's CD add-on (.cue + .bin, .iso or
+> .chd) with the engine's own open-source boot program, so you don't need a console BIOS file.
 >
-> **Translations and ROM hacks.** Add a .ips, .bps or .ups patch to any game and it's applied as the game
-> starts. Your original file is never changed, and the patched game keeps its own saves.
+> **Every region.** Auto-detects the region from the game (60 Hz whenever possible), or force USA,
+> Europe (50 Hz) or Japan per game.
 >
-> **Saves that follow you.** Point 16-Bit Den at a folder that Syncthing, FolderSync or your cloud-drive app
-> keeps in sync, and battery saves move between your phone, PC and handheld automatically, still with no
-> internet permission in this app.
+> **Your files, as they are.** Plays .md, .gen, .bin and .smd game files (copier dumps are converted
+> automatically), also inside .zip or .7z archives. Cheat files from RetroArch (.cht) and the classic
+> PC emulators (.pat) import in one tap; Game Genie and Pro Action Replay codes are checked as you type.
 >
-> **Your saves, safe.** In-game saves reach your phone's storage within seconds (written safely, so a
-> dead battery can't corrupt them) and are never overwritten by rewinds or save states. An auto-save
-> keeps your exact spot whenever you leave the app. Clock cartridges keep their time.
+> **Translations and ROM hacks.** Add a .ips, .bps or .ups patch to any game; it's applied as the game
+> starts and your original file is never changed.
 >
-> **Everything included, one price.** No in-app purchases, no subscription. Rewind, 2×/4×
-> fast-forward, CRT and LCD shaders, 8:7, 4:3 or stretch-to-fill and integer scaling, picture size and
-> position for clip-on controllers and foldables, game volume and a Bluetooth-headphones mode, unlimited save states with
-> thumbnails, cheat codes (Game Genie / Pro Action Replay), and .srm export/import and backup for
-> PC emulators.
+> **Saves you can trust.** In-game saves reach your phone's storage within seconds, written safely so a
+> dead battery can't corrupt them, and are never overwritten by rewinds or save states. Auto-save keeps
+> your exact spot whenever you leave. Battery saves move to and from PC emulators, and a sync folder
+> (Syncthing, FolderSync or your cloud-drive app) keeps them in step between devices.
 >
-> **No ads. No tracking. No account.** Nothing leaves your phone.
+> **Everything included, one price.** No in-app purchases, no subscription. Rewind, 2×/4× fast-forward,
+> CRT and LCD shaders, 4:3 / square-pixel / stretch with integer scaling, picture size and position for
+> clip-on controllers and foldables, an experimental widescreen mode, unlimited save states with
+> thumbnails, game volume and a Bluetooth-headphones mode.
 >
-> 16-Bit Den comes with **no games**. Play only game files you own and made yourself
-> from your own cartridges. You choose a folder with Android's file picker, so no storage permission is needed.
+> **No ads. No tracking. No account. No internet permission.** Nothing leaves your phone.
 >
-> Free software: the app is GPLv3. Full source code is available at
-> github.com/quillandcell-commits/16-bit-den.
+> Mega Den comes with **no games**. Play only game files you own and made yourself from your own
+> cartridges. You choose a folder with Android's file picker, so no storage permission is needed.
+>
+> Free software: the app is AGPLv3. Full source code: github.com/quillandcell-commits/mega-den.
 >
 > **Part of the Den family** of emulators from Quill and Cell: no ads, no tracking, bring your own games.
 >
-> 16-Bit Den is not affiliated with, endorsed by, or sponsored by Nintendo. Trademarks belong to
-> their owners.
+> Mega Den is not affiliated with, endorsed by, or sponsored by Sega. Trademarks belong to their owners.
 
 ### Trademark rules (avoid takedowns)
-* Don't use "Nintendo", "Super Nintendo", "SNES" or "Super Famicom" in the **title, icon, or screenshots**.
-* The description may mention SNES only factually ("plays SNES game files you own"), and only once if at all.
-  The draft above avoids the term entirely; that is the safest choice.
-* Screenshots: show only the **CC0 test pattern ROM**, homebrew you have rights to, the library with
-  generic names, the Quick Menu, the layout editor and the Pro sheet. **No commercial game footage and no box art.**
-* No controller artwork that copies a console's real controller (the icon is our own house and pad).
+* Don't use "Sega", "Genesis", "Mega Drive" or "Sonic" in the **title, icon, or screenshots**.
+* The description above avoids those terms except the required non-affiliation line; that is the safest choice.
+  (If you want discoverability, one factual mention such as "plays Genesis / Mega Drive game files you own" is the
+  most you should add — check with a lawyer first.)
+* Screenshots: show only the **CC0 Den Test Pattern ROM**, homebrew you have rights to, the library with generic
+  names, the Quick Menu, the layout editor (3- and 6-button pads) and the console-setup section.
+  **No commercial game footage and no box art.**
+* The touch pad and icon are our own designs (house + generic three-button pad), not Sega's controller artwork.
 
 ## Policy forms
-* **Data safety:** "No data collected", "No data shared". The paid edition requests **no permissions at all**
-  (not even INTERNET). Purchases are handled by Google Play before download.
-* **Content rating (IARC):** utility/emulator with no built-in content. Answer "No" to the violence, sexual content and
-  gambling questions, and say the app has no user interaction or chat. Expect Everyone / PEGI 3.
+* **Data safety:** "No data collected", "No data shared". The paid edition requests **no permissions at all**.
+* **Content rating (IARC):** utility/emulator with no built-in content → Everyone / PEGI 3.
 * **Ads:** "No, my app does not contain ads."
-* **Target audience:** 13+ (do not select under-13; avoids Families policy).
-* **App access:** no login. Every feature is reachable without special access.
-* **Privacy policy URL:** https://quillandcell.com/privacy/16-bit-den/ (page: `docs/privacy-16-bit-den.html`).
+* **Target audience:** 13+.
+* **App access:** no login.
+* **Privacy policy URL:** https://quillandcell.com/privacy/mega-den/ (page: `docs/privacy-mega-den.html`).
 
-## In-app product (freemium flavor only — NOT used: v1.0 ships the paid edition)
-1. Upload a signed `bundleFreemiumRelease` AAB to the **Internal testing** track first (products can't be created until
-   an AAB with the billing permission is uploaded).
-2. Monetize → Products → **In-app products** → Create: ID `pro_unlock` (must match `PRO_PRODUCT_ID`), name
-   "16-Bit Den Pro", price **$4.99 USD**. Activate it.
-3. Setup → **License testing**: add tester Gmail addresses. Testers buy with test cards and are never charged.
-   Use "Test card, always approves", "…declines" and "Slow test card" (pending purchase) to cover all paths.
+## Release steps
+1. `keystore.properties` next to `settings.gradle.kts` (never committed) pointing at e.g. `D:\Keys\megaden.jks`,
+   alias `megaden` (same scheme as Cartridge Den's `cartden.jks`).
+2. Bump `versionCode` / `versionName` in `app/build.gradle.kts`.
+3. `gradlew bundlePaidRelease` → `app/build/outputs/bundle/paidRelease/app-paid-release.aab`.
+4. Upload to Internal testing, then Production. Native debug symbols are already inside the AAB.
 
-## GPLv3 compliance checklist (each release)
-* [ ] Tag the exact release commit in `github.com/quillandcell-commits/16-bit-den` (e.g. `v1.0.0`), public.
-* [ ] Repository includes: `third_party/` (bsnes at 63ee22f + patches 0001/0002, Oboe, LZ4), build files,
-      `LICENSE` (GPLv3), and instructions to build (`./gradlew bundlePaidRelease` needs no secrets).
-* [ ] In-app: ⋮ → **Open source licenses** shows the full GPLv3 text, Apache-2.0, NOTICES and the source link.
-* [ ] Store description has the source link (above).
-* [ ] `keystore.properties` and `*.jks` are **not** in the repo (`.gitignore` covers both).
-* [ ] Play App Signing is fine with GPLv3: the source, not the signing key, is what must be shared.
+## AGPLv3 compliance checklist (each release)
+* [ ] Push and tag the exact release commit in `github.com/quillandcell-commits/mega-den` (public).
+* [ ] Repository includes `third_party/` (ClownMDEmu at a4e557c + patches 0001/0002, clownresampler, Oboe, LZ4),
+      build files, `LICENSE` (AGPLv3) and build instructions (`./gradlew bundlePaidRelease` needs no secrets).
+* [ ] In-app: ⋮ → **Open source licenses** shows AGPLv3, GPLv3, Apache-2.0, NOTICES and both source links.
+* [ ] Store description has the source link.
+* [ ] `keystore.properties` and `*.jks` are not in the repo (`.gitignore` covers both).
 
 ### Open question for a lawyer (not legal advice)
-bsnes is GPLv3. The **freemium** flavor links Google's proprietary Play Billing library into the same app.
-Many GPL apps on Play do this, but whether it fits GPLv3's "system library"/aggregation rules is debated,
-and the bsnes authors have not granted a linking exception. The **paid** flavor contains no proprietary SDK at all
-and has no such question. **Decision (Dec 8, 2026): v1.0 ships the paid edition (`bundlePaidRelease`).**
+The **freemium** flavor links Google's proprietary Play Billing library; with an AGPL core this is at least as
+debatable as with 16-Bit Den's GPLv3 bsnes. The **paid** flavor has no proprietary SDK. Recommendation: ship paid.

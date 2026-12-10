@@ -230,7 +230,7 @@ fun LibraryScreen(
                     !state.hasFolders && state.totalGames == 0 -> item(span = full, key = "empty") { EmptyLibrary(actions) }
                     state.totalGames == 0 && !state.scan.running -> item(span = full, key = "none") {
                         Text(
-                            "No Mega Drive / Genesis games (.md, .gen, .bin, .smd, .zip or .7z) found in your folders yet. Pull down to rescan.",
+                            "No 16-bit games (.md, .gen, .bin, .smd, .zip or .7z; CD games as .cue + .bin, .iso or .chd) found in your folders yet. Pull down to rescan.",
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(32.dp),
                         )
@@ -316,7 +316,7 @@ private fun EmptyLibrary(actions: LibraryActions) {
         Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(140.dp))
         Text("Welcome to your Den", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Point the app at the folder where you keep your own Mega Drive / Genesis game files (.md, .gen, .bin, .smd, .zip or .7z). " +
+            "Point the app at the folder where you keep your own 16-bit game files (.md, .gen, .bin, .smd, .zip or .7z; CD games as .cue + .bin, .iso or .chd). " +
                 "No games are included, and nothing is uploaded anywhere.",
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 420.dp),

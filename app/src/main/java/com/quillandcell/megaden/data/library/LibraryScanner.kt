@@ -3,6 +3,8 @@ package com.quillandcell.megaden.data.library
 import com.quillandcell.megaden.data.db.GameEntity
 import com.quillandcell.megaden.family.DenFamily
 import com.quillandcell.megaden.family.ThisDen
+import com.quillandcell.megaden.rom.MdHeader
+import com.quillandcell.megaden.rom.MegaCd
 import com.quillandcell.megaden.rom.RomFormats
 import com.quillandcell.megaden.rom.RomPayload
 import com.quillandcell.megaden.rom.RomReader
@@ -72,6 +74,7 @@ class LibraryScanner(
     companion object {
         const val MAX_DEPTH = 8
         const val MAX_FILES = 20_000
+        private const val DISC_PROBE = 64 * 1024
 
         /** "Streets of Rage 2 (USA) [!].md" -> "Streets of Rage 2". Falls back to the full name. */
         fun displayTitleOf(fileName: String): String {
@@ -84,7 +87,9 @@ class LibraryScanner(
     /** @throws IOException if the folder itself can't be listed (nothing is changed then). */
     fun scanFolder(folderId: Long, tree: DocumentTree, onProgress: (Int) -> Unit = {}): ScanResult {
         val otherConsoles = mutableMapOf<String, Int>()
-        val (files, complete) = walk(tree, otherConsoles)
+        val walked = walk(tree, otherConsoles)
+        val files = walked.files
+        val complete = walked.complete
         val existing = store.gamesInFolder(folderId)
         val byUri = existing.associateBy { it.documentUri }
         val walkedUris = files.mapTo(HashSet()) { it.uri }
@@ -109,39 +114,53 @@ class LibraryScanner(
                 return@forEachIndexed
             }
 
-            val payload = try {
-                tree.open(file.uri).use { RomReader.read(it, file.name) }
+            val ident: Identified = try {
+                if (MegaCd.isDisc(file.name)) {
+                    val dir = walked.parentOf[file.uri] ?: tree.rootUri
+                    val disc = identifyDisc(file, tree, walked.pathOf[dir].orEmpty(), walked.childrenOf[dir].orEmpty())
+                    if (disc == null) {
+                        // Not a Mega CD disc: probably one for the 32-bit disc app.
+                        countSibling(file.name, otherConsoles)
+                        notGames++
+                        if (old != null) noLongerGames += old.id
+                        return@forEachIndexed
+                    }
+                    disc
+                } else {
+                    val payload = tree.open(file.uri).use { RomReader.read(it, file.name) }
+                    val header = payload?.header
+                    if (payload == null || header == null) {
+                        notGames++
+                        if (old != null) noLongerGames += old.id
+                        return@forEachIndexed
+                    }
+                    Identified.Cartridge(payload, header)
+                }
             } catch (e: IOException) {
                 unreadable += file.name
-                return@forEachIndexed
-            }
-            val header = payload?.header
-            if (payload == null || header == null) {
-                notGames++
-                if (old != null) noLongerGames += old.id
                 return@forEachIndexed
             }
 
             when {
                 old != null -> {
-                    store.upsert(old.withFileInfo(file, payload))
+                    store.upsert(ident.refresh(old, file))
                     updated++
                 }
                 else -> {
-                    val movedFrom = orphans.firstOrNull { it.crc32 == header.crc32 }
+                    val movedFrom = orphans.firstOrNull { it.crc32 == ident.crc32 }
                     if (movedFrom != null) {
                         orphans.remove(movedFrom)
-                        store.upsert(movedFrom.withFileInfo(file, payload).copy(documentUri = file.uri))
+                        store.upsert(ident.refresh(movedFrom, file).copy(documentUri = file.uri))
                         moved++
                     } else {
-                        val single = store.singleFileGameWithCrc(header.crc32)
+                        val single = store.singleFileGameWithCrc(ident.crc32)
                         if (single != null) {
                             // Opened on its own earlier: move it into this folder, keeping its
                             // favorite, play time and save, instead of listing it twice.
-                            store.upsert(single.withFileInfo(file, payload).copy(folderId = folderId, documentUri = file.uri))
+                            store.upsert(ident.refresh(single, file).copy(folderId = folderId, documentUri = file.uri))
                             adopted++
                         } else {
-                            store.upsert(newGame(folderId, file, payload))
+                            store.upsert(ident.create(folderId, file))
                             added++
                         }
                     }
@@ -161,9 +180,106 @@ class LibraryScanner(
 
     /** Builds the library entry for a game opened on its own (no folder). Null if not a game. */
     fun identifySingleFile(file: DocEntry, open: () -> InputStream): GameEntity? {
+        if (MegaCd.isDisc(file.name)) {
+            // A .cue on its own can't reach its .bin tracks: those need the folder added.
+            if (RomFormats.extensionOf(file.name) == "cue") return null
+            val probe = open().use { readUpTo(it, DISC_PROBE) }
+            val disc = discFromProbe(probe, file.size, isChd = RomFormats.extensionOf(file.name) == "chd") ?: return null
+            return disc.create(null, file)
+        }
         val payload = open().use { RomReader.read(it, file.name) } ?: return null
         if (payload.header == null) return null
         return newGame(folderId = null, file = file, payload = payload)
+    }
+
+    // ---------------------------------------------------------------- identification -------
+
+    /** What a scanned file turned out to be. */
+    private sealed interface Identified {
+        val crc32: Long
+
+        class Cartridge(val payload: RomPayload, val header: MdHeader) : Identified {
+            override val crc32 get() = header.crc32
+        }
+
+        class Disc(val header: MdHeader?, override val crc32: Long, val size: Long) : Identified
+    }
+
+    private fun Identified.create(folderId: Long?, file: DocEntry): GameEntity = when (this) {
+        is Identified.Cartridge -> newGame(folderId, file, payload)
+        is Identified.Disc -> GameEntity(
+            folderId = folderId,
+            documentUri = file.uri,
+            fileName = file.name,
+            displayTitle = displayTitleOf(file.name),
+            headerTitle = header?.title?.ifBlank { null },
+            region = (header?.displayRegion ?: MdHeader.DisplayRegion.UNKNOWN).name,
+            mapMode = MdHeader.CartType.MEGA_CD.name,
+            chip = (header?.feature ?: MdHeader.Feature.NONE).name,
+            romSizeBytes = size.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+            sramSizeBytes = 0,
+            crc32 = crc32,
+            saveName = SaveNames.choose(file.name, crc32) { store.crcOwningSaveName(it) },
+            fileSize = file.size,
+            fileLastModified = file.lastModified,
+            addedAt = clock(),
+        )
+    }
+
+    private fun Identified.refresh(game: GameEntity, file: DocEntry): GameEntity = when (this) {
+        is Identified.Cartridge -> game.withFileInfo(file, payload)
+        is Identified.Disc -> game.copy(
+            fileName = file.name,
+            displayTitle = displayTitleOf(file.name),
+            headerTitle = header?.title?.ifBlank { null },
+            region = (header?.displayRegion ?: MdHeader.DisplayRegion.UNKNOWN).name,
+            mapMode = MdHeader.CartType.MEGA_CD.name,
+            chip = (header?.feature ?: MdHeader.Feature.NONE).name,
+            romSizeBytes = size.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+            sramSizeBytes = 0,
+            crc32 = crc32,
+            fileSize = file.size,
+            fileLastModified = file.lastModified,
+        )
+    }
+
+    /**
+     * A Mega CD disc, or null. .iso: the first sector says so. .cue: the first track it names
+     * (looked up next to it) says so. .chd: compressed, so only by folder name (MegaCd.pathSaysMegaCd).
+     */
+    private fun identifyDisc(file: DocEntry, tree: DocumentTree, dirPath: String, siblings: List<DocEntry>): Identified.Disc? =
+        when (RomFormats.extensionOf(file.name)) {
+            "iso" -> discFromProbe(tree.open(file.uri).use { readUpTo(it, DISC_PROBE) }, file.size, isChd = false)
+            "chd" -> if (!MegaCd.pathSaysMegaCd("$dirPath/${file.name}")) null
+                     else discFromProbe(tree.open(file.uri).use { readUpTo(it, DISC_PROBE) }, file.size, isChd = true)
+            "cue" -> {
+                val cue = tree.open(file.uri).use { readUpTo(it, 64 * 1024) }.toString(Charsets.UTF_8)
+                val tracks = MegaCd.cueFiles(cue).map { name -> siblings.firstOrNull { it.name.equals(name, ignoreCase = true) } }
+                val first = tracks.firstOrNull()
+                if (first == null || tracks.any { it == null }) null
+                else discFromProbe(tree.open(first.uri).use { readUpTo(it, DISC_PROBE) }, tracks.sumOf { it!!.size }, isChd = false)
+            }
+            else -> null
+        }
+
+    private fun discFromProbe(probe: ByteArray, size: Long, isChd: Boolean): Identified.Disc? {
+        if (isChd) {
+            if (probe.size < 8 || String(probe, 0, 8, Charsets.ISO_8859_1) != "MComprHD") return null
+            return Identified.Disc(header = null, crc32 = MegaCd.discId(probe, size), size = size)
+        }
+        val header = MegaCd.header(probe, size) ?: return null
+        return Identified.Disc(header, header.crc32, size)
+    }
+
+    private fun readUpTo(input: InputStream, limit: Int): ByteArray {
+        val out = ByteArray(limit)
+        var n = 0
+        while (n < limit) {
+            val r = input.read(out, n, limit - n)
+            if (r < 0) break
+            n += r
+        }
+        return out.copyOf(n)
     }
 
     /** Counts a file another Den app plays (by extension only: nothing is opened). */
@@ -171,37 +287,54 @@ class LibraryScanner(
         DenFamily.siblingFor(name, ThisDen.PACKAGE)?.let { into.merge(it.packageName, 1, Int::plus) }
     }
 
-    private fun walk(tree: DocumentTree, otherConsoles: MutableMap<String, Int>): Pair<List<DocEntry>, Boolean> {
+    /** A folder walk: the candidate files, plus where each sits (to resolve .cue tracks). */
+    private class WalkResult(
+        val files: List<DocEntry>,
+        val complete: Boolean,
+        /** file uri -> folder uri */
+        val parentOf: Map<String, String>,
+        /** folder uri -> every file in it (any type) */
+        val childrenOf: Map<String, List<DocEntry>>,
+        /** folder uri -> its path from the picked folder ("Sega CD/RPGs") */
+        val pathOf: Map<String, String>,
+    )
+
+    private fun walk(tree: DocumentTree, otherConsoles: MutableMap<String, Int>): WalkResult {
         val files = mutableListOf<DocEntry>()
+        val parentOf = HashMap<String, String>()
+        val childrenOf = HashMap<String, List<DocEntry>>()
+        val pathOf = HashMap<String, String>()
         var complete = true
-        val stack = ArrayDeque<Pair<String, Int>>()
-        tree.listChildren(tree.rootUri).let { root -> // root failure propagates: abort the scan
-            stack.addAll(root.filter { it.isDirectory && !it.name.startsWith(".") }.map { it.uri to 1 })
-            files += root.filter { !it.isDirectory && !it.name.startsWith(".") && RomFormats.isSupported(it.name) }
-            root.filter { !it.isDirectory && !it.name.startsWith(".") && !RomFormats.isSupported(it.name) }
-                .forEach { countSibling(it.name, otherConsoles) }
+        // (folder uri, depth, path)
+        val stack = ArrayDeque<Triple<String, Int, String>>()
+        fun take(dir: String, depth: Int, path: String, children: List<DocEntry>) {
+            pathOf[dir] = path
+            childrenOf[dir] = children.filter { !it.isDirectory }
+            for (child in children) {
+                if (child.name.startsWith(".")) continue
+                if (child.isDirectory) {
+                    if (depth < MAX_DEPTH) stack.addLast(Triple(child.uri, depth + 1, if (path.isEmpty()) child.name else "$path/${child.name}"))
+                } else if (RomFormats.isSupported(child.name) || MegaCd.isDisc(child.name)) {
+                    files += child
+                    parentOf[child.uri] = dir
+                } else {
+                    countSibling(child.name, otherConsoles)
+                }
+            }
         }
+        take(tree.rootUri, 0, "", tree.listChildren(tree.rootUri)) // root failure propagates: abort the scan
         while (stack.isNotEmpty() && files.size < MAX_FILES) {
-            val (dir, depth) = stack.removeLast()
+            val (dir, depth, path) = stack.removeLast()
             val children = try {
                 tree.listChildren(dir)
             } catch (e: IOException) {
                 complete = false
                 continue
             }
-            for (child in children) {
-                if (child.name.startsWith(".")) continue
-                if (child.isDirectory) {
-                    if (depth < MAX_DEPTH) stack.addLast(child.uri to depth + 1)
-                } else if (RomFormats.isSupported(child.name)) {
-                    files += child
-                } else {
-                    countSibling(child.name, otherConsoles)
-                }
-            }
+            take(dir, depth, path, children)
         }
         if (files.size >= MAX_FILES) complete = false
-        return files.take(MAX_FILES) to complete
+        return WalkResult(files.take(MAX_FILES), complete, parentOf, childrenOf, pathOf)
     }
 
     private fun newGame(folderId: Long?, file: DocEntry, payload: RomPayload): GameEntity {

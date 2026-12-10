@@ -62,7 +62,7 @@ no gaps against competitors except ones that are technically infeasible right no
 | .srm export / import / backup | ⚠️ | ❌ | ⚠️ | ✅ |
 | Android TV / controller-only library | ⚠️ | ✅ | ✅ | ✅ (controller navigation) |
 | Tilt to D-pad | ❌ | ✅ | ❌ | ❌ (next) |
-| Sega CD / Mega CD | ✅ (beta) | ✅ | ✅ | ❌ in v1.0 — core supports it; app work pending (D10) |
+| Sega CD / Mega CD | ✅ (beta, BIOS needed) | ✅ (BIOS needed) | ✅ (BIOS needed) | ✅ **no BIOS needed** (core's open boot ROM); .cue+.bin / .iso / .chd, discs linked not copied — needs device testing (D10) |
 | Master System / Game Gear | ✅ | ✅ | ✅ | ❌ not in the core (infeasible without a second core) |
 | SVP (Virtua Racing) | ✅ | ✅ | ✅ | ❌ not in the core |
 | 32X | ❌ | ❌ | ✅ (PicoDrive) | ❌ not in the core |
@@ -72,8 +72,9 @@ no gaps against competitors except ones that are technically infeasible right no
 ## Gap verdict
 * **Closed tonight:** everything a Genesis player touches daily — pads (3/6), multitap, region,
   saves, states, rewind, FF, cheats (+file import), patches, shaders, layouts, controllers, sync.
-* **Feasible next (app work, the core already supports it):** Mega CD with user-supplied BIOS;
-  tilt input; frontend run-ahead.
+* **Also closed:** Mega CD, without a BIOS (better than every competitor), pending real-disc testing.
+* **Feasible next (app work):** tilt input; frontend run-ahead; optional "use my own BIOS" for
+  the rare CD game the open boot ROM can't start.
 * **Infeasible with the chosen core (needs ares MD core or similar, see DECISIONS D2):** Master
   System / Game Gear, SVP, 32X, light guns, EEPROM saves. None of the competitors that do these
   can be sold commercially with their engine except MD.emu, whose engine is its own.

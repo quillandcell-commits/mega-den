@@ -134,7 +134,8 @@ class LibraryScannerTest {
             mapOf("com.quillandcell.cartridgeden" to 2, "com.quillandcell.discden" to 1, "com.quillandcell.dsden" to 1),
             result.otherConsoles,
         )
-        assertTrue("sister-app files must not be opened", tree.opened.none { it.endsWith(".gba") || it.endsWith(".cue") })
+        // (.cue sheets are read: one might be a Mega CD disc. Other sister-app files never are.)
+        assertTrue("sister-app files must not be opened", tree.opened.none { it.endsWith(".gba") || it.endsWith(".nds") })
     }
 
     @Test
@@ -289,5 +290,40 @@ class LibraryScannerTest {
         assertEquals("Super Quest", LibraryScanner.displayTitleOf("Super Quest (USA) [!].md"))
         assertEquals("my game", LibraryScanner.displayTitleOf("my_game.gen"))
         assertEquals("(Proto)", LibraryScanner.displayTitleOf("(Proto).md"))
+    }
+
+    // ---------------------------------------------------------------- Mega CD -------------
+    private fun discSector(raw: Boolean, size: Int): ByteArray {
+        val out = ByteArray(size)
+        val base = if (raw) 16 else 0
+        "SEGADISCSYSTEM  ".toByteArray().copyInto(out, base)
+        baseRom.copyInto(out, base + 0x100, 0x100, 0x200)
+        return out
+    }
+
+    @Test
+    fun megaCdDiscsAreFoundAndOtherDiscsGoToTheSisterApp() {
+        tree.put("Sega CD/Quest CD.iso", discSector(raw = false, 70_000))
+        tree.put("Sega CD/Other CD.cue", "FILE \"Other CD (Track 1).bin\" BINARY\n  TRACK 01 MODE1/2352\n".toByteArray())
+        tree.put("Sega CD/Other CD (Track 1).bin", discSector(raw = true, 70_000))
+        tree.put("Sega CD/Packed.chd", "MComprHD".toByteArray() + ByteArray(5000))
+        tree.put("PS1/Crash.cue", "FILE \"Crash.bin\" BINARY\n".toByteArray())
+        tree.put("PS1/Crash.bin", ByteArray(70_000))                     // not a Mega CD track
+        tree.put("PS1/Spyro.chd", "MComprHD".toByteArray() + ByteArray(5000))
+        tree.put("Sega CD/Broken.cue", "FILE \"missing.bin\" BINARY\n".toByteArray())
+        val result = scanner.scanFolder(4, tree)
+
+        val names = store.games.values.map { it.fileName }.sorted()
+        assertEquals(listOf("Other CD.cue", "Packed.chd", "Quest CD.iso"), names)
+        val iso = store.byName("Quest CD.iso")
+        assertEquals("MEGA_CD", iso.mapMode)
+        assertEquals("DEN TEST PATTERN", iso.headerTitle)
+        assertEquals("WORLD", iso.region)
+        assertEquals("Quest CD", iso.saveName)
+        assertEquals("UNKNOWN", store.byName("Packed.chd").region)  // compressed: no header read
+        // Crash.cue, Spyro.chd and Broken.cue (its track is missing, so it can't be a Mega CD
+        // disc we can play) count for the 32-bit disc app.
+        assertEquals(3, result.otherConsoles["com.quillandcell.discden"])
+        assertTrue("track .bin files never become games", store.games.values.none { it.fileName.endsWith(".bin") })
     }
 }

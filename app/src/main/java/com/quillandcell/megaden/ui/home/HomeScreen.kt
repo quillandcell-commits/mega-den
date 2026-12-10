@@ -218,7 +218,7 @@ fun HomeScreen(state: LibraryUiState, actions: HomeActions, snackbar: SnackbarHo
                         )
                         else -> StartCard(
                             title = "Welcome to your Den",
-                            body = "Point the app at the folder where you keep your own Mega Drive / Genesis game files (.md, .gen, .bin, .smd, .zip or .7z). " +
+                            body = "Point the app at the folder where you keep your own 16-bit game files (.md, .gen, .bin, .smd, .zip or .7z; CD games as .cue + .bin, .iso or .chd). " +
                                 "No games are included, and nothing is uploaded anywhere.",
                             button = "Choose my games folder",
                             onClick = actions.onAddGames,

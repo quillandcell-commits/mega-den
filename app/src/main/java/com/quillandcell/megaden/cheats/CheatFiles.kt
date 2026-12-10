@@ -16,9 +16,11 @@ object CheatFiles {
     data class Result(val entries: List<Entry>, val skipped: Int)
 
     private const val MAX_ENTRIES = 500
+    /** UTF-8 byte-order mark some Windows editors put at the start of text files. */
+    private val BOM = 0xFEFF.toChar().toString()
 
     fun parse(bytes: ByteArray): Result {
-        val text = bytes.toString(Charsets.UTF_8).removePrefix("﻿")
+        val text = bytes.toString(Charsets.UTF_8).removePrefix(BOM)
         val raw = when {
             Regex("(?m)^\\s*cheats\\s*=").containsMatchIn(text) -> retroArch(text)
             else -> pat(text)

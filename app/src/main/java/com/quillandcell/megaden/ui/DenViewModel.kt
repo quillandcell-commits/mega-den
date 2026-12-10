@@ -88,8 +88,15 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
             app.library.markPlayed(game.id)
             val patch = withContext(Dispatchers.IO) { app.patches.active(game.id) }
             val saveName = RomPatcher.patchedSaveName(game.saveName, patch?.name)
+            val isDisc = game.mapMode == com.quillandcell.megaden.rom.MdHeader.CartType.MEGA_CD.name
             session.launch(game.displayTitle, game.id, saveName, resume) {
-                app.romImporter.prepareFromUri(Uri.parse(game.documentUri), game.fileName, saveName, game.displayTitle, patch)
+                if (isDisc) {
+                    // Mega CD: linked, not copied; patches don't apply to discs.
+                    val tracks = app.library.discTracks(game)
+                    app.romImporter.prepareDisc(Uri.parse(game.documentUri), game.fileName, game.saveName, game.displayTitle, tracks)
+                } else {
+                    app.romImporter.prepareFromUri(Uri.parse(game.documentUri), game.fileName, saveName, game.displayTitle, patch)
+                }
             }
         }
     }

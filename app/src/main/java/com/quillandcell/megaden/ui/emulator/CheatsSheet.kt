@@ -89,7 +89,7 @@ fun CheatsSheet(gameId: Long, vm: DenViewModel, onClose: () -> Unit) {
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { openEditor(null) }) { Text("Add a cheat") }
-                    OutlinedButton(onClick = { importPicker.launchSafely(arrayOf("*/*"), context) }) { Text("Import .cht file") }
+                    OutlinedButton(onClick = { importPicker.launchSafely(arrayOf("*/*"), context) }) { Text("Import .cht / .pat file") }
                 }
             }
             HorizontalDivider()

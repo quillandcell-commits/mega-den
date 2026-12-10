@@ -54,6 +54,7 @@ internal fun GameEntity.regionLabel(): String? =
 internal fun GameEntity.chipLabel(): String? {
     val cart = runCatching { MdHeader.CartType.valueOf(mapMode ?: "") }.getOrNull()
     if (cart != null && !cart.supported) return "${cart.label}: not supported"
+    if (cart == MdHeader.CartType.MEGA_CD) return "CD"
     return runCatching { MdHeader.Feature.valueOf(chip ?: "") }.getOrNull()?.label
 }
 

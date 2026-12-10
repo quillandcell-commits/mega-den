@@ -25,6 +25,8 @@ data class MdHeader(
     val regions: Set<Region>,
     val romSizeBytes: Int,
     val crc32: Long,
+    /** A Mega CD disc's header (see MegaCd), not a cartridge's. */
+    val isDisc: Boolean = false,
 ) {
     data class SaveRam(val start: Long, val end: Long, val battery: Boolean, val oddBytesOnly: Boolean) {
         /** Bytes of save data the game can keep (odd- or even-byte SRAM stores half the range). */
@@ -49,9 +51,11 @@ data class MdHeader(
         /** Virtua Racing's SVP DSP chip: not emulated by the core. */
         SVP("SVP chip", false),
         /** 32X add-on game: not emulated. */
-        SEGA_32X("32X add-on", false),
+        SEGA_32X("32-bit add-on", false),
         /** Serial EEPROM saves (NBA Jam and a few sports games): saves stay in save states only. */
         EEPROM("EEPROM saves", true),
+        /** A Mega CD disc (.cue / .iso / .chd). Runs with the core's own open-source boot ROM. */
+        MEGA_CD("CD", true),
     }
 
     /** The one feature worth a badge in the library. */
@@ -94,6 +98,7 @@ data class MdHeader(
     }
 
     val cartType: CartType get() = when {
+        isDisc -> CartType.MEGA_CD
         system.contains("32X") -> CartType.SEGA_32X
         serial.contains("MK-1229") || title.uppercase().contains("VIRTUA RACING") -> CartType.SVP
         romSizeBytes > 4 * 1024 * 1024 -> CartType.SSF2_MAPPER

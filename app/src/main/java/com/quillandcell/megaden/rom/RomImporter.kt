@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import android.os.ParcelFileDescriptor
+import android.system.Os
 import java.io.File
 import java.io.IOException
 
@@ -25,11 +27,79 @@ class RomImporter(private val context: Context) {
     /** The startup clean-up runs in the background, so it and a launch must not interleave. */
     private val lock = Any()
 
-    /** Deletes every temporary ROM copy. Call only while no game is running. */
+    /** Open file descriptors behind a Mega CD disc's links (kept open while it plays). */
+    private val discFds = mutableListOf<ParcelFileDescriptor>()
+
+    private fun closeDiscFds() {
+        discFds.forEach { runCatching { it.close() } }
+        discFds.clear()
+    }
+
+    /** Deletes every temporary ROM copy (and disc link). Call only while no game is running. */
     fun clearRunDir() = synchronized(lock) {
+        closeDiscFds()
         runDir.listFiles()?.forEach { it.deleteRecursively() }
         Unit
     }
+
+    /**
+     * Prepares a Mega CD disc without copying hundreds of MB: each file (the .iso / .chd, or the
+     * .cue's track files) is opened through Android's file picker grant and linked into
+     * cache/run/disc/ as a symlink to /proc/self/fd/N, which the core opens like a normal file.
+     * A .cue is copied (it's tiny) with its FILE lines reduced to plain names.
+     *
+     * [tracks]: (name, uri) for each file a .cue names (see LibraryRepository.discTracks).
+     */
+    suspend fun prepareDisc(uri: Uri, fileName: String, saveName: String, title: String, tracks: List<Pair<String, Uri>>): ImportedRom =
+        withContext(Dispatchers.IO) {
+            synchronized(lock) {
+                closeDiscFds()
+                runDir.listFiles()?.forEach { it.deleteRecursively() }
+                val dir = File(runDir, "disc").apply { mkdirs() }
+                val resolver = context.contentResolver
+                fun link(name: String, target: Uri): File {
+                    val pfd = try {
+                        resolver.openFileDescriptor(target, "r")
+                    } catch (e: SecurityException) {
+                        throw IOException("The app no longer has access to $name. Add its folder again.", e)
+                    } ?: throw IOException("Couldn't open $name")
+                    discFds += pfd
+                    val f = File(dir, name.replace('/', '_'))
+                    try {
+                        Os.symlink("/proc/self/fd/${pfd.fd}", f.path)
+                    } catch (e: Exception) {
+                        throw IOException("Couldn't prepare $name for the emulator (${e.message})", e)
+                    }
+                    return f
+                }
+                val ext = RomFormats.extensionOf(fileName)
+                val main: File
+                val probeUri: Uri
+                var size = 0L
+                if (ext == "cue") {
+                    if (tracks.isEmpty()) throw IOException("$fileName doesn't name any track files")
+                    for ((name, u) in tracks) {
+                        link(name, u)
+                        size += runCatching { resolver.openFileDescriptor(u, "r")?.use { it.statSize } ?: 0L }.getOrDefault(0L)
+                    }
+                    val cue = resolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                        ?: throw IOException("Couldn't open $fileName")
+                    main = File(dir, "$saveName.cue").apply { writeText(MegaCd.flattenCue(cue)) }
+                    probeUri = tracks.first().second
+                } else {
+                    main = link("$saveName.$ext", uri)
+                    size = discFds.last().statSize
+                    probeUri = uri
+                }
+                val probe = resolver.openInputStream(probeUri)?.use { input ->
+                    val buf = ByteArray(MegaCd.PROBE_BYTES)
+                    var n = 0
+                    while (n < buf.size) { val r = input.read(buf, n, buf.size - n); if (r < 0) break; n += r }
+                    buf.copyOf(n)
+                } ?: ByteArray(0)
+                ImportedRom(main, title, MegaCd.header(probe, size))
+            }
+        }
 
     /** [patch]: a .ips / .bps / .ups applied in memory (the user's file is never changed). */
     suspend fun prepareFromUri(uri: Uri, fileName: String, saveName: String, title: String, patch: File? = null): ImportedRom =

@@ -306,7 +306,7 @@ fun QuickMenu(
                 )
                 OptionRow("Multiplayer adapter", Multitap.entries, state.ports.multitap, { it.label }) { v -> vm.setPortDevices(state.ports.copy(multitap = v)) }
                 Text(
-                    "For 3-4 player games: Team Player for Sega and most others, 4 Way Play for EA sports games. " +
+                    "For 3-4 player games: Team Player for most games, 4 Way Play for the EA sports games. " +
                         "Connect a controller per player.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

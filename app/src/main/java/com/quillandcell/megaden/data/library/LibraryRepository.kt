@@ -1,5 +1,8 @@
 package com.quillandcell.megaden.data.library
 
+import com.quillandcell.megaden.rom.RomFormats
+import com.quillandcell.megaden.rom.MegaCd
+import android.provider.DocumentsContract
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -142,9 +145,38 @@ class LibraryRepository(
         val entry = DocEntry(uri.toString(), name, isDirectory = false, size = size, lastModified = modified)
         val game = scanner.identifySingleFile(entry) {
             resolver.openInputStream(uri) ?: throw IOException("Couldn't open $name")
-        } ?: throw IOException("$name isn't a supported game (.md, .gen, .bin, .smd, or a .zip or .7z containing one)")
+        } ?: throw IOException(
+            if (RomFormats.extensionOf(name) == "cue") "Add the folder that holds $name instead: a .cue needs its track files next to it"
+            else "$name isn't a supported game (.md, .gen, .bin, .smd, .zip / .7z, or a CD game as .iso / .chd)"
+        )
         val id = db.games().upsertBlocking(game)
         game.copy(id = id)
+    }
+
+    // ---------------------------------------------------------------- Mega CD -------------
+
+    /**
+     * The track files a disc's .cue names, as (name, document uri), found next to the .cue in
+     * the game's library folder. Empty for .iso / .chd. Throws with a clear message if a track
+     * is missing or the disc was opened without its folder.
+     */
+    suspend fun discTracks(game: GameEntity): List<Pair<String, Uri>> = withContext(Dispatchers.IO) {
+        if (RomFormats.extensionOf(game.fileName) != "cue") return@withContext emptyList()
+        val folder = game.folderId?.let { id -> db.romFolders().all().firstOrNull { it.id == id } }
+            ?: throw IOException("Add the folder that holds ${game.fileName} and its tracks (a .cue can't be opened on its own)")
+        val treeUri = Uri.parse(folder.treeUri)
+        val cueUri = Uri.parse(game.documentUri)
+        val cue = resolver.openInputStream(cueUri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+            ?: throw IOException("Couldn't open ${game.fileName}")
+        val cueId = DocumentsContract.getDocumentId(cueUri)
+        val parentId = if (cueId.contains('/')) cueId.substringBeforeLast('/') else DocumentsContract.getTreeDocumentId(treeUri)
+        val tree = SafDocumentTree(resolver, treeUri)
+        val siblings = tree.listChildren(DocumentsContract.buildDocumentUriUsingTree(treeUri, parentId).toString())
+        MegaCd.cueFiles(cue).map { name ->
+            val doc = siblings.firstOrNull { !it.isDirectory && it.name.equals(name, ignoreCase = true) }
+                ?: throw IOException("${game.fileName} needs \"$name\", which isn't in the same folder")
+            name to Uri.parse(doc.uri)
+        }
     }
 
     // ---------------------------------------------------------------- per game ------------
