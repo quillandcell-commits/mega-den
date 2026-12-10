@@ -74,7 +74,7 @@ fun CheatsSheet(gameId: Long, vm: DenViewModel, onClose: () -> Unit) {
                 OutlinedTextField(
                     value = code, onValueChange = { code = it; error = null },
                     label = { Text("Code(s)") },
-                    supportingText = { Text(error ?: "Game Genie DD32-6DAD or Pro Action Replay 7E0DBE04. Several: one per line or joined with +") },
+                    supportingText = { Text(error ?: "Game Genie AAAA-AAAA or Pro Action Replay FF0001:0000. Several: one per line or joined with +") },
                     isError = error != null, minLines = 2, modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

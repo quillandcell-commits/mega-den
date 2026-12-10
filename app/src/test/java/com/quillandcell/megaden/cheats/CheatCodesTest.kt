@@ -62,4 +62,12 @@ class CheatCodesTest {
         assertTrue(CheatCodes.parse("FFFE1:0063") is CheatCodes.Result.Invalid)  // 5-digit address
         assertTrue(CheatCodes.parse("hello") is CheatCodes.Result.Invalid)
     }
+
+    @Test
+    fun uiExampleCodesAreValidMegaDriveCodes() {
+        val gg = CheatCodes.parse("AAAA-AAAA") as CheatCodes.Result.Valid
+        assertEquals(CheatFormat.GAME_GENIE, gg.format)
+        val par = CheatCodes.parse("FF0001:0000") as CheatCodes.Result.Valid
+        assertEquals(CheatFormat.PRO_ACTION_REPLAY, par.format)
+    }
 }
