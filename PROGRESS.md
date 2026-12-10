@@ -32,14 +32,19 @@ native tests built with CMake/Clang on Linux.
 | `gradlew :app:testFreemiumDebugUnitTest :app:testPaidDebugUnitTest` | **95 tests × 2 flavors, 0 failures** |
 | `gradlew :app:assembleFreemiumDebug :app:assemblePaidDebug` | **BUILD SUCCESSFUL** (APKs for arm64-v8a, armeabi-v7a, x86_64) |
 | `gradlew :app:assembleFreemiumDebugAndroidTest` (instrumented tests compile) | **BUILD SUCCESSFUL** |
-| `gradlew :app:lintFreemiumDebug :app:lintPaidDebug` | **0 errors**, 17 warnings each (inherited, none serious — see TODO 5) |
+| `gradlew :app:lintFreemiumDebug :app:lintPaidDebug` | **0 errors**, 21 warnings each (inherited, none serious — see TODO 5) |
 | `gradlew :app:assembleFreemiumRelease :app:assemblePaidRelease :app:bundlePaidRelease` (R8 + NDK release, unsigned) | **BUILD SUCCESSFUL** — `app-paid-release.aab` 9.9 MB, release APKs 8.7 / 9.0 MB |
 
 Release APK contents checked: `libclownmdemu_libretro.so` + `libdenfrontend.so` for arm64-v8a,
 armeabi-v7a and x86_64; the CC0 test ROM; no INTERNET permission.
 
 ## Git log
-GITLOG
+* `fea8aad` 21:03 — Run-ahead, tilt to steer, crop test; lint cleanup; PROGRESS report
+* `fadd85d` 20:10 — Mega CD support (no BIOS needed), docs, lint fix, Mega Den theme
+* `f377423` 19:47 — Port the app to the Mega Drive: header parser, ROM formats, controls, cheats, console setup
+* (this report's final commit follows)
+
+The scaffold milestone (core module + native tests, 202 checks at the time) went into the first commit together with the Kotlin port.
 
 ## Edge cases, TODOs and next steps
 1. **Test on a real phone** (nothing could run on a device overnight): `gradlew :app:connectedPaidDebugAndroidTest`,
