@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Every gated feature checks [has] in one place, so the rest of the app never talks to billing.
  */
 enum class ProFeature(val label: String, val description: String) {
-    REWIND("Rewind", "Hold ⏪ to undo a missed jump — up to a minute or more of history"),
+    REWIND("Rewind", "Hold ⏪ to undo a missed jump — instant rewind history"),
     FAST_FORWARD("Fast-forward", "2x or 4x speed for grinding and slow cutscenes"),
     SHADER_PACK("CRT & LCD shaders", "Subtle TV scanlines and handheld LCD grid looks"),
     UNLIMITED_SAVE_STATES("Unlimited save states", "As many slots as you want, with thumbnails"),
