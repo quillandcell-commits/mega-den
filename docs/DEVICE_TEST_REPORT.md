@@ -76,6 +76,22 @@ Because CPH2749 was locked during the overnight run and physical sensors/accesso
 
 ---
 
+## Unlocked OnePlus 15 (CPH2749) Live Pass — Addendum (Dec 10, 2026)
+After CPH2749 was unlocked, the interactive UI, SAF, touch, Den family, Oboe low-latency audio, landscape cutout, R8 release, and 20× stress checks were re-verified directly on the physical **OnePlus 15 (`CPH2749`, Android 17, 1272×2772 @ 560 dpi, ARM64)**:
+- **Launch, Dark Mode & Tiles (`cph2749_01_launch.png`, `cph2749_01_home.png`):** Cold start **445 ms** (`paidDebug`) / **157 ms** (R8 `paidRelease`). Crisp white dark-mode status bar icons (`843d7d5`) and zero tile truncation (`fb61ebe`) confirmed on the real 1272×2772 display.
+- **More from the Den (`cph2749_15_den_family_16bit.png`):** Confirmed **16-Bit Den** now displays **"Open"** (alongside Den64 and Disc Den) — directly verifying Fix #1 (`dc5d6c4`) on real hardware where `com.quillandcell.bitden` is installed.
+- **SAF Folder Scan & Library (`cph2749_02_library.png`):** Picked `/sdcard/Download/MegaDenTest` through OnePlus 15 SAF; all 7 valid ROMs (`.gen`, `.md`, `.bin`, `.smd`, `.zip`, `.7z`) scanned, 6-button badges matched `J6` headers, 11 MB `.bin` and `.rar` skipped.
+- **Gameplay, Touch & SRAM (`cph2749_03_boot.png`, `cph2749_03b_hold_b_red.png`, `cph2749_08_landscape_notch.png`):**
+  - Holding touch **B** turned background pure red (palette 1 colour 0).
+  - Holding touch **A** flushed 65,536-byte `den_test_pattern.srm` into `files/saves/`.
+  - Landscape cleanly cleared the OnePlus 15 camera cutout with centered 4:3 CRT video and non-overlapping 6-button controls.
+- **Real Hardware Oboe Audio & Telemetry:**
+  - `MegaDen` logcat tag (`48189aa`) confirmed: `libclownmdemu_libretro.so`, `59.940 fps`, `223721 Hz audio` → `audio: AAudio, 48000 Hz, burst 192 frames, shared` (**4.0 ms low-latency burst `perf = LL`, 0 underruns**).
+  - Active gameplay memory: **168.5 MB PSS** (31.6 MB Native, 12.7 MB Dalvik, 41.0 MB Graphics); battery **30.7 °C** (`mStatus=0`).
+- **R8 Release & Stress (`cph2749_17_r8_release.png`):** Locally debug-signed `paidRelease` installed and launched on OnePlus 15 ARM64 in **157 ms** (**54.1 MB Total PSS**, 12.5 MB Native, 5.6 MB Dalvik, zero crashes); `paidDebug` survived **20× rotations + 20× bg/fg cycles** with same PID (`5066`, 106.9 MB PSS, zero crashes).
+
+---
+
 ## Google Play Release-Readiness Verdict
 
 ### **VERDICT: CONDITIONAL GO**
