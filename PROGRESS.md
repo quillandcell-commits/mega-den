@@ -79,3 +79,10 @@ Where to look first, and what would most likely be wrong:
 * `app/src/main/cpp/frontend/libretro_host.cpp` — run-ahead, crop, host-written .srm, resampler.
 * Run `native-tests` (Linux/macOS/WSL) and both flavors' unit tests after any change; the overnight runner was
   `run.bat` → `tools/job.bat` (delete both whenever you like; they are not part of the app).
+
+## Device testing (Dec 10, 2026)
+Full report: `docs/DEVICE_TEST_REPORT.md`.
+- **CPH2749 (Android 17, ARM64):** All 11 instrumented tests (`connectedPaidDebugAndroidTest` — core boot, 320×224 video, 48 kHz Oboe/AAudio, SRAM, save states, cheats, 4/4 GLES3 shaders, Room DB/migrations, RomImporter) passed on real ARM64 hardware; rewind snapshot capture measured at **345 µs**. (Screen was locked `deviceLocked=1`, so interactive UI/SAF/rotation/accessibility/freemium/release-R8 passes ran on unlocked Android 17 AVD `Medium_Phone_API_37.0`.)
+- **Bugs found & fixed (6 commits):** missing `com.quillandcell.bitden` in `<queries>` (`dc5d6c4`), dark status bar icons in dark mode (`843d7d5`), leftover SNES cheat examples in `CheatsSheet.kt` (`f53ab18`), Home screen tile truncation at 1.0×/1.3×/2.0× font scales (`fb61ebe`), leftover `16BitDen` native logcat tag (`48189aa`), and Pro rewind duration copy (`2464d04`).
+- **Release build (R8/ProGuard):** `paidRelease` (locally debug-signed for test) booted, auto-resumed, saved/loaded states, and survived 20× rotations + 20× bg/fg cycles (52.3 MB PSS) with zero crashes.
+- **Verdict:** **Conditional GO** (pending Craig's short manual checklist on unlocked CPH2749 + release keystore + public AGPL repo/privacy URL).
