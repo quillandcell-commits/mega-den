@@ -48,7 +48,7 @@ object DenFamily {
     )
 
     val APPS = listOf(
-        DenApp("cartden", "com.quillandcell.cartridgeden", "Cartridge Den", "Plays your .gba, .gbc and .gb games", listed = false),
+        DenApp("cartden", "com.quillandcell.cartridgeden", "Cartridge Den", "Plays your .gba, .gbc and .gb games", listed = true),
         DenApp("dsden", "com.quillandcell.dsden", "DS Den", "Plays your .nds dual-screen games", listed = false),
         DenApp("bitden", "com.quillandcell.bitden", "16-Bit Den", "Plays your .sfc and .smc games", listed = false),
         DenApp("megaden", "com.quillandcell.megaden", "Mega Den", "Plays your .md, .gen and .smd games", listed = false),
