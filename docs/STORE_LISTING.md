@@ -1,12 +1,12 @@
 # Mega Den — Play Store listing & release checklist
 
 Draft for review. Publisher: Quill and Cell LLC. Package: `com.quillandcell.megaden`.
-Recommended edition for v1.0: **paid** (`bundlePaidRelease`, no billing SDK) at **$4.99**, the same
-price point as MD.emu, with more features (see COMPETITORS.md).
+Recommended edition for v1.0: **paid** (`bundlePaidRelease`, no billing SDK) at **$3.99** with a 90-minute
+Google Play free trial (create it as a **Game**), cheaper than MD.emu with more features (see COMPETITORS.md).
 
 ## Listing text
 
-**App name (30):** `Mega Den: Retro 16-bit Emulator`
+**App name (30):** `Mega Den: 16-bit Emulator`
 
 **Short description (80):**
 `16-bit console emulator with a real 6-button pad. Bring your own games. No ads.`

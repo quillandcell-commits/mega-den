@@ -44,7 +44,7 @@ object DenFamily {
             tagline = "Plays your .nds dual-screen games",
             color = 0xFF3D5A9E,
             extensions = setOf("nds", "dsi"),
-            listed = false,
+            listed = true,
         ),
         DenApp(
             packageName = "com.quillandcell.bitden",

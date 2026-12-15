@@ -51,3 +51,9 @@ _to_delete/
 run.log
 run.status
 .overnight/
+run2.log
+run3.log
+release/
+store-assets/screenshots/raw/
+store-assets/shoot/backup/
+store-assets/shoot/run.status

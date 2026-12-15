@@ -20,6 +20,8 @@ class DenFamilyTest {
     fun cartridgeDenIsLiveAndShownInRelease() {
         assertTrue(DenFamily.siblingsOf(self).any { it.packageName == "com.quillandcell.cartridgeden" })
         assertTrue(com.quillandcell.megaden.den.DenFamily.APPS.first { it.key == "cartden" }.listed)
+        assertTrue(DenFamily.siblingsOf(self).any { it.packageName == "com.quillandcell.dsden" })
+        assertTrue(com.quillandcell.megaden.den.DenFamily.APPS.first { it.key == "dsden" }.listed)
     }
 
     @Test

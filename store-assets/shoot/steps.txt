@@ -1,0 +1,4 @@
+sh cmd window user-rotation free
+sh settings put system accelerometer_rotation 1
+sh am broadcast -a com.android.systemui.demo -e command exit
+sh input keyevent KEYCODE_HOME

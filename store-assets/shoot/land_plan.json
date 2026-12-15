@@ -1,0 +1,51 @@
+[
+ {
+  "n": "02_play_big.png",
+  "l1": "Play it big.",
+  "l2": "Full-screen landscape.",
+  "raw": "n06_play.png"
+ },
+ {
+  "n": "03_rewind.png",
+  "l1": "Missed a jump?",
+  "l2": "Just rewind.",
+  "raw": "q01_rewind.png",
+  "marks": [
+   [
+    141,
+    354,
+    82
+   ]
+  ]
+ },
+ {
+  "n": "04_controls.png",
+  "l1": "Controls your way:",
+  "l2": "3 or 6 buttons.",
+  "raw": "p01_six.png"
+ },
+ {
+  "n": "06_fast_forward.png",
+  "l1": "Skip the slow parts:",
+  "l2": "2x or 4x speed.",
+  "raw": "p03_ff.png",
+  "marks": [
+   [
+    2256,
+    356,
+    82
+   ]
+  ]
+ },
+ {
+  "n": "08_crt.png",
+  "l1": "That old TV glow:",
+  "l2": "CRT scanlines.",
+  "raw": "n04_crt.png",
+  "zoom": [
+   800,
+   690,
+   180
+  ]
+ }
+]
