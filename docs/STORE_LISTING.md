@@ -96,3 +96,5 @@ Google Play free trial (create it as a **Game**), cheaper than MD.emu with more 
 ### Open question for a lawyer (not legal advice)
 The **freemium** flavor links Google's proprietary Play Billing library; with an AGPL core this is at least as
 debatable as with 16-Bit Den's GPLv3 bsnes. The **paid** flavor has no proprietary SDK. Recommendation: ship paid.
+
+Signing: Mega Den Google Play upload key = D:\Keys\segaden.jks, alias segaden, SHA1 A2:3C:02:5B:2C:CB:D7:57:97:E2:42:2C:11:CA:31:D9:B3:5E:18:55 (created in Android Studio Dec 19, 2026). megaden.jks is NOT registered with Play; do not use it.

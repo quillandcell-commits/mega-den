@@ -3,24 +3,24 @@ title Mega Den - make the signed release
 cd /d "%~dp0"
 set "JAVA_HOME=C:\Program Files\Android\Android Studio\jbr"
 set "PATH=%JAVA_HOME%\bin;%PATH%"
-set "KS=D:\Keys\megaden.jks"
-if exist "%KS%" if exist keystore.properties goto build
+set "KS=D:\Keys\segaden.jks"
+if exist keystore.properties findstr /c:"segaden.jks" keystore.properties >nul && goto build
 echo.
 if exist "%KS%" (
-  echo Mega Den's key already exists at D:\Keys\megaden.jks. Type its password.
+  echo Mega Den's Google Play upload key is D:\Keys\segaden.jks, made in Android Studio on Dec 19.
+  echo Type the password you chose for it then.
 ) else (
-  echo This creates Mega Den's release key at D:\Keys\megaden.jks.
-  echo Pick a password: letters and numbers only, at least 8 characters.
-  echo Write it down somewhere safe. If it is lost, updates can't be signed.
+  echo segaden.jks was not found in D:\Keys. Stop here and tell Claude.
+  goto fail
 )
 echo.
 set /p "PW=Password: "
 if not exist "%KS%" (
   if not exist "D:\Keys" mkdir "D:\Keys"
-  keytool -genkeypair -keystore "%KS%" -alias megaden -keyalg RSA -keysize 2048 -validity 10000 -storepass "%PW%" -keypass "%PW%" -dname "CN=Quill and Cell LLC, O=Quill and Cell LLC, L=Fishers, ST=Indiana, C=US"
+  keytool -genkeypair -keystore "%KS%" -alias segaden -keyalg RSA -keysize 2048 -validity 10000 -storepass "%PW%" -keypass "%PW%" -dname "CN=Quill and Cell LLC, O=Quill and Cell LLC, L=Fishers, ST=Indiana, C=US"
   if errorlevel 1 goto fail
 )
-(echo storeFile=D:/Keys/megaden.jks& echo storePassword=%PW%& echo keyAlias=megaden& echo keyPassword=%PW%)> keystore.properties
+(echo storeFile=D:/Keys/segaden.jks& echo storePassword=%PW%& echo keyAlias=segaden& echo keyPassword=%PW%)> keystore.properties
 set "PW="
 cls
 :build
@@ -30,6 +30,9 @@ if errorlevel 1 goto fail
 if not exist release mkdir release
 copy /y "app\build\outputs\bundle\paidRelease\app-paid-release.aab" "release\Mega Den 1.0.2.aab" >nul
 jarsigner -verify "release\Mega Den 1.0.2.aab" 2>&1 | findstr /c:"jar verified" >nul
+if errorlevel 1 goto fail
+keytool -printcert -jarfile "release\Mega Den 1.0.2.aab" | findstr /c:"A2:3C:02:5B" >nul
+if errorlevel 1 (echo. & echo This build is NOT signed with the key Google Play expects. & goto fail)
 if errorlevel 1 goto fail
 git add -A >nul 2>&1
 git commit -q -m "Mega Den 1.0.2 release build (whole Den family listed in More from the Den)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" >nul 2>&1
