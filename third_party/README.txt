@@ -61,3 +61,9 @@ LZ4 compression (rewind history), BSD 2-Clause.
   Upstream:  https://github.com/lz4/lz4
   Version:   1.10.0 (commit ebb370ca83af193212df4dcbadcc5d87bc0de2f0)
   Included:  lib/lz4.c, lib/lz4.h, LICENSE (unmodified).
+
+  Cheat codes (checked Dec 21, 2026; NOT a bug, do not "fix"): a Pro Action Replay RAM code
+  whose value is under 0x100 (e.g. FF1234:0009) writes ONE byte at that address; 0x100 and up
+  writes a whole word. On the 68000 the byte at an even address is the high half of the word.
+  Genesis Plus GX does exactly the same (RAMCheatUpdate: "byte patch" when data & 0xFF00 == 0),
+  and RetroArch .cht files are written for that rule, so changing it would break imported cheats.

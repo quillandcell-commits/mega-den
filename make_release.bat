@@ -28,13 +28,13 @@ echo Building the signed release (takes a few minutes)...
 call gradlew.bat :app:testPaidDebugUnitTest :app:bundlePaidRelease --console=plain
 if errorlevel 1 goto fail
 if not exist release mkdir release
-copy /y "app\build\outputs\bundle\paidRelease\app-paid-release.aab" "release\Mega Den 1.0.1.aab" >nul
-jarsigner -verify "release\Mega Den 1.0.1.aab" 2>&1 | findstr /c:"jar verified" >nul
+copy /y "app\build\outputs\bundle\paidRelease\app-paid-release.aab" "release\Mega Den 1.0.2.aab" >nul
+jarsigner -verify "release\Mega Den 1.0.2.aab" 2>&1 | findstr /c:"jar verified" >nul
 if errorlevel 1 goto fail
 git add -A >nul 2>&1
-git commit -q -m "Mega Den 1.0.1 release build (launch prep: DS Den listed, launch notes, store assets, release script)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" >nul 2>&1
+git commit -q -m "Mega Den 1.0.2 release build (whole Den family listed in More from the Den)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" >nul 2>&1
 echo.
-echo DONE: release\Mega Den 1.0.1.aab is signed and ready to upload.
+echo DONE: release\Mega Den 1.0.2.aab is signed and ready to upload.
 start "" explorer release
 pause
 exit /b 0

@@ -6,10 +6,10 @@ Google Play free trial (create it as a **Game**), cheaper than MD.emu with more 
 
 ## Listing text
 
-**App name (30):** `Mega Den: 16-bit Emulator`
+**App name (30):** `Mega Den: Genesis Emulator`
 
 **Short description (80):**
-`16-bit console emulator with a real 6-button pad. Bring your own games. No ads.`
+`Genesis / Mega Drive emulator with a real 6-button pad. Bring your own games.`  (live text may differ slightly; rule: no "no ads", "free", "sale", price or "limited time" in title or short description)
 
 **Full description:**
 
@@ -76,7 +76,7 @@ Google Play free trial (create it as a **Game**), cheaper than MD.emu with more 
 * **Ads:** "No, my app does not contain ads."
 * **Target audience:** 13+.
 * **App access:** no login.
-* **Privacy policy URL:** https://quillandcell.com/privacy/mega-den/ (page: `docs/privacy-mega-den.html`).
+* **Privacy policy URL:** https://quillandcell.com/mega-den/privacy/ (page: `docs/privacy-mega-den.html`).
 
 ## Release steps
 1. `keystore.properties` next to `settings.gradle.kts` (never committed) pointing at e.g. `D:\Keys\megaden.jks`,
