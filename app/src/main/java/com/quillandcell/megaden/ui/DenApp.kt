@@ -22,6 +22,8 @@ import com.quillandcell.megaden.family.ThisDen
 import com.quillandcell.megaden.ui.emulator.EmulatorScreen
 import com.quillandcell.megaden.ui.home.HomeActions
 import com.quillandcell.megaden.ui.home.HomeScreen
+import com.quillandcell.megaden.ui.library.CoverPromptDialog
+import com.quillandcell.megaden.ui.library.CoverSettingsDialog
 import com.quillandcell.megaden.ui.library.FoldersScreen
 import com.quillandcell.megaden.ui.library.LibraryActions
 import com.quillandcell.megaden.ui.library.LibraryScreen
@@ -50,6 +52,11 @@ fun DenApp(app: DenApplication) {
     val patchVersion by libraryVm.patchVersion.collectAsStateWithLifecycle()
     val syncFolder by libraryVm.syncFolder.collectAsStateWithLifecycle()
     val familyFinds by libraryVm.familyFinds.collectAsStateWithLifecycle()
+    val coverDownload by libraryVm.coverDownload.collectAsStateWithLifecycle()
+    val coverPromptNeeded by libraryVm.coverPromptNeeded.collectAsStateWithLifecycle()
+    val coversWorking by libraryVm.coversWorking.collectAsStateWithLifecycle()
+    val coverMessage by libraryVm.coverMessage.collectAsStateWithLifecycle()
+    var coverSettingsOpen by rememberSaveable { mutableStateOf(false) }
     val familyApps = remember { DenFamily.siblingsOf(ThisDen.PACKAGE, showUnlisted = BuildConfig.DEBUG) }
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
     var cameFrom by rememberSaveable { mutableStateOf(Screen.HOME) }
@@ -72,6 +79,9 @@ fun DenApp(app: DenApplication) {
     }
     LaunchedEffect(libraryMessage) {
         libraryMessage?.let { snackbar.showSnackbar(it); libraryVm.dismissMessage() }
+    }
+    LaunchedEffect(coverMessage) {
+        coverMessage?.let { snackbar.showSnackbar(it); libraryVm.dismissCoverMessage() }
     }
     LaunchedEffect(library.scan.lastSummary) {
         library.scan.lastSummary?.let { snackbar.showSnackbar(it); libraryVm.consumeScanSummary() }
@@ -118,6 +128,7 @@ fun DenApp(app: DenApplication) {
                 onBackupAllSaves = { libraryVm.backupAllSaves(it) },
                 onHowItWorks = denVm::showWelcome,
                 onLicenses = { open(Screen.LICENSES) },
+                onCoverSettings = { coverSettingsOpen = true },
                 familyApps = familyApps,
                 familyFinds = familyFinds,
                 onDismissFamilyFind = libraryVm::dismissFamilyFind,
@@ -150,6 +161,12 @@ fun DenApp(app: DenApplication) {
                     onImportSrm = { game, uri -> libraryVm.importSrm(game, uri) },
                     onBackupAllSaves = { libraryVm.backupAllSaves(it) },
                     onClearCover = { libraryVm.clearCover(it) },
+                    onSort = libraryVm::setSort,
+                    onView = libraryVm::setView,
+                    onSetCover = { game, uri -> libraryVm.setCustomCover(game, uri) },
+                    onRefreshCovers = libraryVm::refreshCovers,
+                    onCoverSettings = { coverSettingsOpen = true },
+                    coversWorking = coversWorking,
                     isPro = isPro,
                     sellsPro = denVm.sellsPro,
                     onGoPro = denVm::openPro,
@@ -171,6 +188,20 @@ fun DenApp(app: DenApplication) {
     val welcomeOpen by denVm.welcomeOpen.collectAsStateWithLifecycle()
     if (welcomeOpen && !inGame) {
         WelcomeCards(onDone = denVm::closeWelcome)
+    }
+
+    // Cover art: the one-time question (after the welcome cards), and its settings.
+    if (coverPromptNeeded && !welcomeOpen && !inGame) {
+        CoverPromptDialog(onAnswer = libraryVm::answerCoverPrompt)
+    }
+    if (coverSettingsOpen && !inGame) {
+        CoverSettingsDialog(
+            downloadEnabled = coverDownload,
+            onDownloadChange = libraryVm::setCoverDownload,
+            onRefresh = libraryVm::refreshCovers,
+            onClearCache = libraryVm::clearCoverCache,
+            onDismiss = { coverSettingsOpen = false },
+        )
     }
 
     // Drawn last so it sits above the library or the game (which stays paused while it's open).

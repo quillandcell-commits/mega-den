@@ -1,0 +1,29 @@
+Mega Den plays your own Genesis / Mega Drive (16-bit) game files, powered by the open-source ClownMDEmu engine, with the comfort features modern players expect.
+
+<b>A library that looks the part.</b> Show your games as a grid of covers or as a list, search them, and sort them A–Z, by recently played, most played or recently added. Covers come from pictures in your game folders, pictures you pick yourself, or an optional download; every game without one gets a tidy title tile.
+
+<b>Made for the 16-bit era's 3- and 6-button pads.</b> The touch pad has the classic rising row of A B C, plus X Y Z and Mode when a game uses the 6-button pad (picked automatically from the game file, or set per game). Roll your thumb from B to B+C without lifting; A and C never get hit by accident. Drag every control where you want it, change size and see-through, turn on haptics and diagonal assist, or turbo any button.
+
+<b>Controllers and friends.</b> Bluetooth and USB controllers are detected, with sensible layouts for Xbox, PlayStation and 8BitDo pads and full remapping. Two players, or up to four with the Team Player or 4 Way Play multitap. Quick save / load and rewind on controller buttons.
+
+<b>CD games too, no BIOS hunting.</b> Plays games for the console's CD add-on (.cue + .bin, .iso or .chd) with the engine's own open-source boot program, so you don't need a console BIOS file.
+
+<b>Every region.</b> Auto-detects the region from the game (60 Hz whenever possible), or force USA, Europe (50 Hz) or Japan per game.
+
+<b>Your files, as they are.</b> Plays .md, .gen, .bin and .smd game files (copier dumps are converted automatically), also inside .zip or .7z archives. Cheat files from RetroArch (.cht) and the classic PC emulators (.pat) import in one tap; Game Genie and Pro Action Replay codes are checked as you type.
+
+<b>Translations and ROM hacks.</b> Add a .ips, .bps or .ups patch to any game; it's applied as the game starts and your original file is never changed.
+
+<b>Saves you can trust.</b> In-game saves reach your phone's storage within seconds, written safely so a dead battery can't corrupt them, and are never overwritten by rewinds or save states. Auto-save keeps your exact spot whenever you leave. Battery saves move to and from PC emulators, and a sync folder (Syncthing, FolderSync or your cloud-drive app) keeps them in step between devices.
+
+<b>Everything included, one price.</b> No in-app purchases, no subscription. Rewind, 2×/4× fast-forward, CRT and LCD shaders, 4:3 / square-pixel / stretch with integer scaling, picture size and position for clip-on controllers and foldables, an experimental widescreen mode, unlimited save states with thumbnails, game volume and a Bluetooth-headphones mode.
+
+<b>Optional cover art download; no ads, no tracking, no accounts.</b> With cover art on, only a game's name is sent (to GitHub's servers) to fetch its picture from the libretro-thumbnails collection, and you can turn it off at any time. Nothing else leaves your phone.
+
+Mega Den comes with <b>no games and no box art</b>. Play only game files you own and made yourself from your own cartridges. You choose a folder with Android's file picker, so no storage permission is needed.
+
+Free software: the app is AGPLv3. Full source code: github.com/quillandcell-commits/mega-den
+
+<b>Part of the Den family</b> of emulators from Quill and Cell: bring your own games.
+
+Mega Den is not affiliated with, endorsed by, or sponsored by Sega. Genesis and Mega Drive are trademarks of their respective owners.

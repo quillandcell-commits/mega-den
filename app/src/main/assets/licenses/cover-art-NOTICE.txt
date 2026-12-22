@@ -1,0 +1,25 @@
+Cover art (optional download)
+
+When "Download cover art" is on (Settings > Cover art), Mega Den fetches box art
+pictures from the libretro-thumbnails collection:
+  https://github.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis
+  https://github.com/libretro-thumbnails/Sega_-_Mega-CD_-_Sega_CD
+
+No cover art is included in the app. Pictures are downloaded only when the player
+allows it, stored on the device for the player's own library view, and can be
+removed at any time with "Clear cover cache". Box art remains the property of its
+respective owners.
+
+Games are matched to picture names using game names and checksums from
+libretro-database (Creative Commons Attribution-ShareAlike 4.0 International,
+https://creativecommons.org/licenses/by-sa/4.0/):
+  https://github.com/libretro/libretro-database
+  (metadat/no-intro/Sega - Mega Drive - Genesis.dat and
+   metadat/redump/Sega - Mega-CD - Sega CD.dat)
+Only the names and CRC32 checksums are used, converted to assets/covers/md_names.tsv
+and assets/covers/mcd_names.tsv by tools/gen_covernames.py. Those two adapted files
+are shared under the same CC BY-SA 4.0 licence.
+
+What is sent: the game's name, inside an HTTPS request for that picture on GitHub's
+servers (raw.githubusercontent.com). Nothing personal, no account, no device ID,
+no analytics.

@@ -1,0 +1,1 @@
+﻿cmd tools\build_release.bat

@@ -24,6 +24,24 @@ import kotlinx.coroutines.withContext
 
 enum class LibraryFilter { ALL, FAVORITES }
 
+/** Library sort orders (remembered). */
+enum class LibrarySort(val label: String) {
+    TITLE("A–Z"),
+    RECENTLY_PLAYED("Recently played"),
+    MOST_PLAYED("Most played"),
+    RECENTLY_ADDED("Recently added");
+
+    fun apply(games: List<GameEntity>): List<GameEntity> = when (this) {
+        TITLE -> games.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.displayTitle })
+        RECENTLY_PLAYED -> games.sortedWith(compareByDescending<GameEntity> { it.lastPlayedAt ?: Long.MIN_VALUE }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.displayTitle })
+        MOST_PLAYED -> games.sortedWith(compareByDescending<GameEntity> { it.playTimeSeconds }.thenByDescending { it.lastPlayedAt ?: Long.MIN_VALUE }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.displayTitle })
+        RECENTLY_ADDED -> games.sortedWith(compareByDescending<GameEntity> { it.addedAt }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.displayTitle })
+    }
+}
+
+/** Grid of cover tiles, or a list with small covers (remembered). */
+enum class LibraryView { GRID, LIST }
+
 data class LibraryUiState(
     val loading: Boolean = true,
     val games: List<GameEntity> = emptyList(),
@@ -34,10 +52,13 @@ data class LibraryUiState(
     val folders: List<FolderWithCount> = emptyList(),
     val query: String = "",
     val filter: LibraryFilter = LibraryFilter.ALL,
+    val sort: LibrarySort = LibrarySort.TITLE,
+    val view: LibraryView = LibraryView.GRID,
     val scan: ScanStatus = ScanStatus(),
 ) {
     val hasFolders get() = folders.isNotEmpty()
-    val showRecent get() = recent.isNotEmpty() && query.isBlank() && filter == LibraryFilter.ALL
+    /** The "Continue playing" row: only on the plain A–Z view (other sorts already put those first). */
+    val showRecent get() = recent.isNotEmpty() && query.isBlank() && filter == LibraryFilter.ALL && sort == LibrarySort.TITLE
 }
 
 /** Unidirectional data flow for the library: one immutable [state], intent functions below. */
@@ -75,17 +96,20 @@ class LibraryViewModel(private val app: DenApplication) : ViewModel() {
     }
     private val query = MutableStateFlow("")
     private val filter = MutableStateFlow(LibraryFilter.ALL)
+    private val sort = MutableStateFlow(runCatching { LibrarySort.valueOf(app.globalSettings.librarySort) }.getOrDefault(LibrarySort.TITLE))
+    private val view = MutableStateFlow(runCatching { LibraryView.valueOf(app.globalSettings.libraryView) }.getOrDefault(LibraryView.GRID))
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
-    private val searchAndFilter = combine(query, filter) { q, f -> q to f }
+    private data class Controls(val query: String, val filter: LibraryFilter, val sort: LibrarySort, val view: LibraryView)
+    private val searchAndFilter = combine(query, filter, sort, view) { q, f, so, v -> Controls(q, f, so, v) }
 
     val state: StateFlow<LibraryUiState> = combine(
         library.games, library.recent, library.folders, library.scanStatus, searchAndFilter,
-    ) { games, recent, folders, scan, (q, f) ->
+    ) { games, recent, folders, scan, (q, f, so, v) ->
         val needle = q.trim()
-        val shown = games
+        val shown = so.apply(games)
             .filter { f == LibraryFilter.ALL || it.isFavorite }
             .filter {
                 needle.isEmpty() ||
@@ -95,12 +119,14 @@ class LibraryViewModel(private val app: DenApplication) : ViewModel() {
             }
         LibraryUiState(
             loading = false, games = shown, allGames = games, recent = recent, totalGames = games.size,
-            folders = folders, query = q, filter = f, scan = scan,
+            folders = folders, query = q, filter = f, sort = so, view = v, scan = scan,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
 
     fun setQuery(text: String) { query.value = text }
     fun setFilter(f: LibraryFilter) { filter.value = f }
+    fun setSort(s: LibrarySort) { sort.value = s; app.globalSettings.librarySort = s.name }
+    fun setView(v: LibraryView) { view.value = v; app.globalSettings.libraryView = v.name }
 
     fun addFolder(treeUri: Uri) = viewModelScope.launch {
         runCatching { library.addFolder(treeUri) }
@@ -205,7 +231,30 @@ class LibraryViewModel(private val app: DenApplication) : ViewModel() {
         else -> "${r.pushed} copied to the folder, ${r.pulled} newer one${if (r.pulled == 1) "" else "s"} taken from it"
     }
 
+    /** "Reset cover": forget the picture the player chose; the automatic one (or a tile) comes back. */
     fun clearCover(game: GameEntity) = viewModelScope.launch { app.saveFiles.clearCover(game.id, game.coverPath) }
+
+    /** "Set cover…": one of the player's own photos or files becomes this game's cover. */
+    fun setCustomCover(game: GameEntity, picture: Uri) = viewModelScope.launch {
+        val bmp = withContext(Dispatchers.IO) {
+            com.quillandcell.megaden.covers.CoverArt.decodeScaled({ app.contentResolver.openInputStream(picture) }, 900)
+        }
+        if (bmp == null) { _message.value = "That picture couldn't be opened"; return@launch }
+        runCatching { app.saveFiles.setCover(game.id, game.saveName, bmp) }
+            .onSuccess { _message.value = "Cover set for ${game.displayTitle}" }
+            .onFailure { _message.value = "Couldn't set the cover: ${it.message}" }
+    }
+
+    // ---- cover art ----
+    val coverDownload = app.covers.downloadEnabled
+    val coverPromptNeeded = app.covers.promptNeeded
+    val coversWorking = app.covers.working
+    val coverMessage = app.covers.message
+    fun refreshCovers() = app.covers.refresh(userRequested = true)
+    fun clearCoverCache() { app.covers.clearCache() }
+    fun setCoverDownload(on: Boolean) = app.covers.setDownloadEnabled(on)
+    fun answerCoverPrompt(download: Boolean) = app.covers.answerPrompt(download)
+    fun dismissCoverMessage() = app.covers.dismissMessage()
 
     fun consumeScanSummary() = library.clearScanSummary()
     fun dismissMessage() { _message.value = null }

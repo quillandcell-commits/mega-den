@@ -46,6 +46,7 @@ private val DOCS = listOf(
     LicenseDoc("GNU Affero General Public License v3 (full text)", "licenses/AGPLv3.txt"),
     LicenseDoc("GNU General Public License v3 (full text)", "licenses/GPLv3.txt"),
     LicenseDoc("Apache License 2.0 (full text)", "licenses/Apache-2.0.txt"),
+    LicenseDoc("Cover art and game names (libretro-thumbnails, libretro-database CC BY-SA 4.0)", "licenses/cover-art-NOTICE.txt"),
 )
 
 /**

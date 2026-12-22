@@ -3,9 +3,13 @@ package com.quillandcell.megaden.ui.library
 import com.quillandcell.megaden.Brand
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -99,6 +103,13 @@ class LibraryActions(
     val onImportSrm: (GameEntity, Uri) -> Unit,
     val onBackupAllSaves: (Uri) -> Unit,
     val onClearCover: (GameEntity) -> Unit,
+    // Library views and covers
+    val onSort: (LibrarySort) -> Unit,
+    val onView: (LibraryView) -> Unit,
+    val onSetCover: (GameEntity, Uri) -> Unit,
+    val onRefreshCovers: () -> Unit,
+    val onCoverSettings: () -> Unit,
+    val coversWorking: Boolean,
     // Pro (Phase 6)
     val isPro: Boolean,
     val sellsPro: Boolean,
@@ -152,12 +163,18 @@ fun LibraryScreen(
                     IconButton(onClick = actions.onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Home") }
                 },
                 actions = {
+                    val grid = state.view == LibraryView.GRID
+                    IconButton(onClick = { actions.onView(if (grid) LibraryView.LIST else LibraryView.GRID) }) {
+                        Icon(if (grid) LibraryIcons.List else LibraryIcons.Grid, contentDescription = if (grid) "Show as a list" else "Show as a grid")
+                    }
                     IconButton(onClick = actions.onAddFolder) { Icon(Icons.Filled.Add, contentDescription = "Add a game folder") }
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         DropdownMenuItem(text = { Text("Game folders") }, onClick = { menuOpen = false; actions.onManageFolders() })
                         DropdownMenuItem(text = { Text("Open a single game file") }, onClick = { menuOpen = false; actions.onOpenSingleFile() })
                         DropdownMenuItem(text = { Text("Rescan folders") }, onClick = { menuOpen = false; actions.onRescan() })
+                        DropdownMenuItem(text = { Text("Refresh covers") }, onClick = { menuOpen = false; actions.onRefreshCovers() })
+                        DropdownMenuItem(text = { Text("Cover art settings") }, onClick = { menuOpen = false; actions.onCoverSettings() })
                         if (actions.canExportSaves) {
                             DropdownMenuItem(
                                 text = { Text("Back up all battery saves") },
@@ -201,7 +218,9 @@ fun LibraryScreen(
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 156.dp), // 2 columns on phones, more on tablets/foldables
+                // Grid: 3 cover tiles across a phone, more on tablets / foldables. List: one column
+                // on phones, two on wide screens.
+                columns = if (state.view == LibraryView.GRID) GridCells.Adaptive(minSize = 104.dp) else GridCells.Adaptive(minSize = 340.dp),
                 contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -209,6 +228,14 @@ fun LibraryScreen(
             ) {
                 val full: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
 
+                if (actions.coversWorking && !state.scan.running) {
+                    item(span = full, key = "covers") {
+                        Column {
+                            LinearProgressIndicator(Modifier.fillMaxWidth())
+                            Text("Looking for covers…", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
+                }
                 if (state.scan.running) {
                     item(span = full, key = "scan") {
                         Column {
@@ -259,7 +286,11 @@ fun LibraryScreen(
                             }
                         }
                         items(state.games, key = { it.id }) { game ->
-                            GameCard(game, onPlay = { actions.onPlay(game) }, onDetails = { detailsId = game.id })
+                            if (state.view == LibraryView.GRID) {
+                                CoverGridItem(game, onPlay = { actions.onPlay(game) }, onDetails = { detailsId = game.id })
+                            } else {
+                                CoverListItem(game, onPlay = { actions.onPlay(game) }, onDetails = { detailsId = game.id })
+                            }
                         }
                     }
                 }
@@ -299,9 +330,27 @@ private fun SearchAndFilters(state: LibraryUiState, actions: LibraryActions) {
             },
             modifier = Modifier.fillMaxWidth(),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             FilterChip(selected = state.filter == LibraryFilter.ALL, onClick = { actions.onFilter(LibraryFilter.ALL) }, label = { Text("All") })
             FilterChip(selected = state.filter == LibraryFilter.FAVORITES, onClick = { actions.onFilter(LibraryFilter.FAVORITES) }, label = { Text("Favorites") })
+            Spacer(Modifier.weight(1f))
+            var sortOpen by remember { mutableStateOf(false) }
+            Box {
+                TextButton(onClick = { sortOpen = true }) {
+                    Icon(LibraryIcons.Sort, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(state.sort.label)
+                }
+                DropdownMenu(expanded = sortOpen, onDismissRequest = { sortOpen = false }) {
+                    LibrarySort.entries.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option.label) },
+                            leadingIcon = { if (option == state.sort) Icon(Icons.Filled.Check, contentDescription = "Selected") },
+                            onClick = { sortOpen = false; actions.onSort(option) },
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -317,7 +366,7 @@ private fun EmptyLibrary(actions: LibraryActions) {
         Text("Welcome to your Den", style = MaterialTheme.typography.headlineSmall)
         Text(
             "Point the app at the folder where you keep your own 16-bit game files (.md, .gen, .bin, .smd, .zip or .7z; CD games as .cue + .bin, .iso or .chd). " +
-                "No games are included, and nothing is uploaded anywhere.",
+                "No games are included, and your games and saves are never uploaded.",
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 420.dp),
         )
@@ -365,6 +414,10 @@ private fun GameDetailsSheet(
     val patchPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { actions.onSetPatch(game, it) }
     }
+    // The system photo picker: no storage permission; falls back to the file picker on old phones.
+    val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let { actions.onSetCover(game, it) }
+    }
     val patch = remember(game.id, actions.patchVersion) { actions.patchName(game) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -385,8 +438,13 @@ private fun GameDetailsSheet(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = onToggleFavorite) { Text(if (game.isFavorite) "Remove favorite" else "Add to favorites") }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(onClick = {
+                    coverPicker.launchSafely(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly), context, "the photo picker")
+                }) { Text("Set cover…") }
                 if (game.coverPath != null) {
-                    TextButton(onClick = { actions.onClearCover(game) }) { Text("Remove cover") }
+                    TextButton(onClick = { actions.onClearCover(game) }) { Text("Reset cover") }
                 }
             }
             if (game.sramSizeBytes > 0 && actions.canExportSaves) {
@@ -434,7 +492,7 @@ internal fun SyncDialog(folder: String?, onPick: () -> Unit, onSyncNow: () -> Un
                 if (folder == null) {
                     "Pick a folder that another app keeps in sync with your PC, handheld or cloud drive (for example " +
                         "Syncthing or FolderSync). Battery saves are copied there when you leave a game, and a newer copy " +
-                        "found there is used when you start one. ${Brand.NAME} itself never goes online."
+                        "found there is used when you start one. ${Brand.NAME} never uploads your saves itself."
                 } else {
                     "Battery saves are copied to \"$folder\" when you leave a game, and a newer copy found there is used " +
                         "when you start one. A save that gets replaced is kept as .srm.bak."

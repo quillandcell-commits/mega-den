@@ -114,6 +114,8 @@ class HomeActions(
     val onBackupAllSaves: (Uri) -> Unit,
     val onHowItWorks: () -> Unit,
     val onLicenses: () -> Unit,
+    /** Settings > Cover art (download switch, refresh, clear cache). */
+    val onCoverSettings: () -> Unit,
     /** The other Den apps to show (listed ones; debug builds show all). */
     val familyApps: List<DenApp>,
     /** Sister apps with games found in the player's folders. */
@@ -179,6 +181,7 @@ fun HomeScreen(state: LibraryUiState, actions: HomeActions, snackbar: SnackbarHo
                                         },
                                     )
                                 }
+                                DropdownMenuItem(text = { Text("Cover art") }, onClick = { settingsOpen = false; actions.onCoverSettings() })
                                 HorizontalDivider()
                                 if (actions.familyApps.isNotEmpty()) {
                                     DropdownMenuItem(text = { Text("More from the Den") }, onClick = { settingsOpen = false; familyDialog = true })
@@ -213,14 +216,14 @@ fun HomeScreen(state: LibraryUiState, actions: HomeActions, snackbar: SnackbarHo
                         }
                         state.totalGames > 0 -> StartCard(
                             title = "Pick a game to start",
-                            body = "Your ${gamesLabel(state.totalGames)} are ready in My library. The one you play last shows up here with a big Resume button.",
+                            body = "${if (state.totalGames == 1) "Your game is" else "Your ${gamesLabel(state.totalGames)} are"} ready in My library. The one you play last shows up here with a big Resume button.",
                             button = "Open my library",
                             onClick = actions.onOpenLibrary,
                         )
                         else -> StartCard(
                             title = "Welcome to your Den",
                             body = "Point the app at the folder where you keep your own 16-bit game files (.md, .gen, .bin, .smd, .zip or .7z; CD games as .cue + .bin, .iso or .chd). " +
-                                "No games are included, and nothing is uploaded anywhere.",
+                                "No games are included, and your games and saves are never uploaded.",
                             button = "Choose my games folder",
                             onClick = actions.onAddGames,
                             secondary = "Open a single game file" to actions.onOpenSingleFile,

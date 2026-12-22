@@ -3,6 +3,7 @@ package com.quillandcell.megaden
 import android.app.Application
 import com.quillandcell.megaden.billing.ProStore
 import com.quillandcell.megaden.billing.ProStoreFactory
+import com.quillandcell.megaden.covers.CoverArt
 import com.quillandcell.megaden.data.db.DenDatabase
 import com.quillandcell.megaden.data.library.LibraryRepository
 import com.quillandcell.megaden.emu.EmulatorSession
@@ -20,7 +21,9 @@ import com.quillandcell.megaden.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Tiny manual dependency container: no DI framework needed at this size. */
@@ -41,6 +44,8 @@ class DenApplication : Application() {
     /** Free vs Pro. The paid edition is always Pro; the freemium one asks Google Play. */
     val entitlements: Entitlements by lazy { Entitlements(this, BuildConfig.PAID_UPFRONT, allowDebugOverride = BuildConfig.DEBUG) }
     val proStore: ProStore by lazy { ProStoreFactory.create(this, entitlements) }
+    /** Library covers: the player's own pictures, optional box-art downloads (the app's only network use). */
+    val covers: CoverArt by lazy { CoverArt(this, database, globalSettings, appScope) }
     val controllers: ControllerManager by lazy { ControllerManager(this, globalSettings) }
     val saveStates: SaveStateStore by lazy { SaveStateStore(this) }
     val saveFiles: SaveFiles by lazy { SaveFiles(this, database.games()) }
@@ -59,6 +64,12 @@ class DenApplication : Application() {
         // Pick up games added, renamed or deleted while the app was closed (fast: unchanged
         // files aren't re-read).
         library.rescanAll()
+        // Covers for new games once each scan finishes (local pictures; downloads only on Wi-Fi).
+        appScope.launch {
+            library.scanStatus.map { it.running }.distinctUntilChanged().collect { running ->
+                if (!running) covers.refresh(userRequested = false)
+            }
+        }
         // Restore a Pro purchase (or notice a refund) and follow changes in a running game.
         proStore.start()
         appScope.launch { entitlements.isPro.drop(1).collect { session.onEntitlementsChanged() } }

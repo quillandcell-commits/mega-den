@@ -1,5 +1,7 @@
 package com.quillandcell.megaden.ui.library
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.draw.blur
 import androidx.compose.foundation.ExperimentalFoundationApi
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -59,29 +61,46 @@ internal fun GameEntity.chipLabel(): String? {
 }
 
 /**
- * Generated cover: the app never downloads or bundles box art. A soft gradient whose hue comes
- * from the game's CRC (stable per game) with the title on it. Phase 5 adds the user's own
- * in-game screenshots as covers.
+ * 4:3 cover for the home screen and the game menu: the player's own picture, box art (shown whole
+ * on the game's colours), or a gradient tile. Box art comes only from the player's folders or the
+ * optional download (covers/CoverArt.kt); none is bundled with the app.
  */
 @Composable
 fun GameCover(game: GameEntity, modifier: Modifier = Modifier) {
     val hue = ((game.crc32 and 0xFFFFFFFFL) % 360).toFloat()
     val top = Color.hsl(hue, 0.45f, 0.42f)
     val bottom = Color.hsl((hue + 40f) % 360f, 0.55f, 0.22f)
-    // The player's own screenshot ("Use this picture as the game's cover"), if any.
-    val cover by produceState<ImageBitmap?>(null, game.coverPath) {
-        value = game.coverPath?.let { path ->
-            withContext(Dispatchers.IO) { BitmapFactory.decodeFile(path)?.asImageBitmap() }
-        }
-    }
+    val cover = rememberCover(game)
     Box(
         modifier
             .aspectRatio(4f / 3f)
             .clip(RoundedCornerShape(12.dp))
             .background(Brush.linearGradient(listOf(top, bottom))),
     ) {
-        cover?.let { img ->
-            Image(img, contentDescription = null, contentScale = ContentScale.Crop, filterQuality = FilterQuality.None, modifier = Modifier.fillMaxSize())
+        cover?.let { (img, boxArt) ->
+            if (boxArt) {
+                // Box art is portrait: a soft, blurred copy fills the wide card and the
+                // whole cover sits on the right, so nothing is cut off or letterboxed.
+                Image(
+                    img, contentDescription = null, contentScale = ContentScale.Crop,
+                    filterQuality = FilterQuality.Low,
+                    modifier = Modifier.fillMaxSize().blur(18.dp),
+                )
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+                Image(
+                    img, contentDescription = null, contentScale = ContentScale.Fit,
+                    filterQuality = FilterQuality.Low,
+                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight()
+                        .padding(vertical = 6.dp).padding(end = 6.dp)
+                        .aspectRatio(0.72f).clip(RoundedCornerShape(6.dp)),
+                )
+            } else {
+                Image(
+                    img, contentDescription = null, contentScale = ContentScale.Crop,
+                    filterQuality = FilterQuality.None,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             // Darken the bottom so the title stays readable over any picture.
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)))))
         }

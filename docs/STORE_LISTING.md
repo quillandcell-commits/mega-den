@@ -49,7 +49,7 @@ Google Play free trial (create it as a **Game**), cheaper than MD.emu with more 
 > clip-on controllers and foldables, an experimental widescreen mode, unlimited save states with
 > thumbnails, game volume and a Bluetooth-headphones mode.
 >
-> **No ads. No tracking. No account. No internet permission.** Nothing leaves your phone.
+> **Optional cover art download; no ads, no tracking, no accounts.** Only a game's name is sent, to fetch its picture. (Current full text: store/english_full_description_1.1.0.txt)
 >
 > Mega Den comes with **no games**. Play only game files you own and made yourself from your own
 > cartridges. You choose a folder with Android's file picker, so no storage permission is needed.
@@ -71,7 +71,7 @@ Google Play free trial (create it as a **Game**), cheaper than MD.emu with more 
 * The touch pad and icon are our own designs (house + generic three-button pad), not Sega's controller artwork.
 
 ## Policy forms
-* **Data safety:** "No data collected", "No data shared". The paid edition requests **no permissions at all**.
+* **Data safety (1.1.0+):** see store/data-safety-1.1.0.txt (Files and docs: collected, optional, ephemeral, for app functionality; not shared). The only permissions are INTERNET + ACCESS_NETWORK_STATE, used for optional cover art only.
 * **Content rating (IARC):** utility/emulator with no built-in content → Everyone / PEGI 3.
 * **Ads:** "No, my app does not contain ads."
 * **Target audience:** 13+.

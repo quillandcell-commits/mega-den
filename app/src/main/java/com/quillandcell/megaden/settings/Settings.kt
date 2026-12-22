@@ -128,6 +128,26 @@ class GlobalSettings(context: Context) {
             putBoolean("tilt_dpad", v.tiltDpad)
         }
 
+    /** Library: "GRID" (cover tiles) or "LIST". */
+    var libraryView: String
+        get() = prefs.getString("library_view", "GRID") ?: "GRID"
+        set(v) = prefs.edit { putString("library_view", v) }
+
+    /** Library sort order (LibrarySort name). */
+    var librarySort: String
+        get() = prefs.getString("library_sort", "TITLE") ?: "TITLE"
+        set(v) = prefs.edit { putString("library_sort", v) }
+
+    /** Download cover art from libretro-thumbnails (only game names are sent). On by default. */
+    var coverDownload: Boolean
+        get() = prefs.getBoolean("cover_download", true)
+        set(v) = prefs.edit { putBoolean("cover_download", v) }
+
+    /** The one-time "Download cover art for your games?" question was answered. */
+    var coverPromptAnswered: Boolean
+        get() = prefs.getBoolean("cover_prompt_answered", false)
+        set(v) = prefs.edit { putBoolean("cover_prompt_answered", v) }
+
     /** The first-run "how it works" cards have been seen (or skipped). */
     var welcomeSeen: Boolean
         get() = prefs.getBoolean("welcome_seen", false)
