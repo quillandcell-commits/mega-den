@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.quillandcell.megaden.emu.AspectMode
+import com.quillandcell.megaden.rom.GameSystem
 import com.quillandcell.megaden.emu.EmulatorState
 import com.quillandcell.megaden.emu.ShaderMode
 import com.quillandcell.megaden.input.Controller
@@ -158,8 +159,21 @@ fun QuickMenu(
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AspectMode.entries.forEach { mode ->
-                    FilterChip(selected = d.aspect == mode, onClick = { vm.updateDisplay { it.copy(aspect = mode) } }, label = { Text(mode.label) })
+                    FilterChip(selected = d.aspect == mode, onClick = { vm.updateDisplay { it.copy(aspect = mode) } }, label = { Text(aspectLabel(mode, state.system)) })
                 }
+            }
+            if (state.system == GameSystem.GAME_GEAR) {
+                Text(
+                    "The Game Gear shows 160 x 144 pixels. Handheld screen keeps the shape of its LCD (pixels a little wider than tall); " +
+                        "Square pixels is the sharpest. Try LCD grid with Integer scaling for the real handheld look.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                SettingSwitch(
+                    "LCD ghosting",
+                    "Leaves a faint trail like the Game Gear's slow screen. Some games use it for see-through effects.",
+                    p.lcdGhosting,
+                ) { on -> vm.updatePrefs { it.copy(lcdGhosting = on) } }
             }
             if (d.aspect == AspectMode.STRETCH) {
                 Text(
@@ -207,8 +221,10 @@ fun QuickMenu(
             if (placement != defaults) {
                 TextButton(onClick = { vm.updatePrefs { it.withPicture(landscape, defaults) } }) { Text("Reset size and position") }
             }
-            SettingSwitch("Hide left border", "Many games blank an 8-pixel strip at the left edge; this crops it", d.cropOverscan) { on ->
-                vm.updateDisplay { it.copy(cropOverscan = on) }
+            if (state.system != GameSystem.GAME_GEAR && state.system != GameSystem.SG_1000) {
+                SettingSwitch("Hide left border", "Many games blank an 8-pixel strip at the left edge; this crops it", d.cropOverscan) { on ->
+                    vm.updateDisplay { it.copy(cropOverscan = on) }
+                }
             }
 
             // ------------------------------------------------------------ sound
@@ -246,7 +262,7 @@ fun QuickMenu(
             }
             Text("Turbo (auto-fire while held)", style = MaterialTheme.typography.bodyLarge)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TURBO_BUTTONS.forEach { (label, bit) ->
+                (if (state.system.eightBit) TURBO_BUTTONS_8BIT else TURBO_BUTTONS).forEach { (label, bit) ->
                     val on = p.turboButtons and bit != 0
                     FilterChip(
                         selected = on,
@@ -290,7 +306,9 @@ fun QuickMenu(
             }
 
             // ------------------------------------------------------------ this game's console
-            if (state.saveName != null) {
+            if (state.saveName != null && state.system.eightBit) {
+                EightBitConsoleSection(state, vm)
+            } else if (state.saveName != null) {
                 Section("Console (this game)")
                 val sixLabel = if (state.sixButton) "6-button pad" else "3-button pad"
                 val headerSix = state.header?.supportsSixButton == true
@@ -325,6 +343,7 @@ fun QuickMenu(
                 "Cuts one frame of input lag. Uses about twice the battery and CPU.",
                 d.runAhead,
             ) { on -> vm.updateDisplay { it.copy(runAhead = on) } }
+            if (!state.system.eightBit) {
             SettingSwitch(
                 "Console sound filter",
                 "The console's own soft low-pass filter, like the real hardware. Turn off for crisper, brighter sound.",
@@ -342,14 +361,15 @@ fun QuickMenu(
             )
             Text(
                 "Experimental: shows more of the level at the sides in some games; others show garbage at the edges. " +
-                    "Applies to every game.",
+                    "Applies to every Mega Drive game.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            }
             if (state.gameId != null) {
                 SettingSwitch(
                     "Custom settings for this game",
-                    "Picture, emulation and touch layout above apply to ${state.title} only",
+                    "Picture, emulation and touch layout above apply to ${state.title} only (otherwise: every ${state.system.label} game)",
                     state.settings.perGame,
                 ) { on -> vm.setPerGameSettings(on) }
             }
@@ -369,6 +389,15 @@ private val TURBO_BUTTONS = listOf(
     "A" to PadBits.A, "B" to PadBits.B, "C" to PadBits.C, "X" to PadBits.X, "Y" to PadBits.Y, "Z" to PadBits.Z,
 )
 
+/** Master System / Game Gear / SG-1000 pad: 1 = PadBits.B, 2 = PadBits.C (see EightBitPad). */
+private val TURBO_BUTTONS_8BIT = listOf("1" to PadBits.B, "2" to PadBits.C)
+
+/** Aspect chip names: the 4:3 choice is the TV for home consoles, the LCD for the Game Gear. */
+private fun aspectLabel(mode: AspectMode, system: GameSystem): String = when {
+    system == GameSystem.GAME_GEAR && mode == AspectMode.CRT_4_3 -> "Handheld screen"
+    else -> mode.label
+}
+
 @Composable
 private fun Section(title: String) {
     HorizontalDivider(Modifier.padding(top = 6.dp))
@@ -383,5 +412,44 @@ internal fun SettingSwitch(title: String, subtitle: String, checked: Boolean, on
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+
+/** Master System / Game Gear / SG-1000: region, FM sound unit, Light Phaser, BIOS. */
+@Composable
+private fun EightBitConsoleSection(state: EmulatorState.Running, vm: com.quillandcell.megaden.ui.DenViewModel) {
+    val sys = state.system
+    Section("Console (this game): ${sys.label}")
+    if (sys != GameSystem.SG_1000) {
+        OptionRow("Region", ConsoleRegion.entries, state.ports.region, { it.label }) { v -> vm.setPortDevices(state.ports.copy(region = v)) }
+        Text(
+            if (sys == GameSystem.GAME_GEAR) "Auto follows the cartridge. Japan or export changes the game's language in some titles; the game restarts."
+            else "Auto follows the cartridge. Japan, USA (60 Hz) or Europe (50 Hz, like a PAL console); changing it restarts the game.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (sys == GameSystem.MASTER_SYSTEM) {
+        SettingSwitch(
+            "FM sound unit",
+            "Japanese consoles could add an FM sound chip; games that support it play richer music. Turn off for the plain sound. Restarts the game.",
+            !state.ports.fmOff,
+        ) { on -> vm.setPortDevices(state.ports.copy(fmOff = !on)) }
+        SettingSwitch(
+            "Light Phaser",
+            "For light-gun games: tap the picture to aim and shoot. The touch D-pad and buttons still work for player 2 style controls.",
+            state.ports.lightPhaser,
+        ) { on -> vm.setPortDevices(state.ports.copy(lightPhaser = on)) }
+    }
+    if (sys != GameSystem.SG_1000) {
+        val bios by vm.biosStatus.collectAsStateWithLifecycle()
+        val have = if (sys == GameSystem.GAME_GEAR) bios.gameGear else bios.masterSystem
+        SettingSwitch(
+            "Start with the console BIOS",
+            if (have) "Shows the console's own boot screen first (uses the BIOS file you added). Applies the next time a game starts."
+            else "No ${sys.label} BIOS added. It's optional: games run without it. Add your own in Settings > Console BIOS.",
+            state.prefs.useBios && have,
+        ) { on -> vm.updatePrefs { it.copy(useBios = on) } }
     }
 }

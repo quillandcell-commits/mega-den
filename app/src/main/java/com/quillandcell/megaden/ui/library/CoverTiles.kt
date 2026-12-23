@@ -52,6 +52,7 @@ import com.quillandcell.megaden.R
 import com.quillandcell.megaden.covers.CoverArt
 import com.quillandcell.megaden.data.db.GameEntity
 import com.quillandcell.megaden.rom.MdHeader
+import com.quillandcell.megaden.rom.GameSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -118,7 +119,7 @@ internal fun PlaceholderTile(game: GameEntity, modifier: Modifier = Modifier, ti
 
 /** Portrait box-art tile: the grid view's main element. */
 @Composable
-internal fun BoxArt(game: GameEntity, modifier: Modifier = Modifier, titleSize: Int = 15, compact: Boolean = false) {
+internal fun BoxArt(game: GameEntity, modifier: Modifier = Modifier, titleSize: Int = 15, compact: Boolean = false, systemBadge: String? = null) {
     val cover = rememberCover(game)
     Box(modifier.aspectRatio(0.72f).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
         if (cover != null) {
@@ -140,12 +141,32 @@ internal fun BoxArt(game: GameEntity, modifier: Modifier = Modifier, titleSize: 
             Icon(Icons.Filled.Favorite, contentDescription = "Favorite", tint = Color(0xFFF2B8C6),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(if (compact) 3.dp else 6.dp).size(if (compact) 14.dp else 18.dp))
         }
+        if (systemBadge != null && !compact) {
+            // Which console the game is for (only when the library has more than one).
+            Surface(color = systemColor(game), shape = RoundedCornerShape(6.dp), modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)) {
+                Text(systemBadge, color = Color.White, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+            }
+        }
     }
 }
 
-/** "Cartridge · MD · USA": what kind of file it is (no console brand names). */
+/** Badge colour per system (Den family warm reds for the 16-bit games, cooler tones for 8-bit). */
+internal fun systemColor(game: GameEntity): Color = when (GameSystem.of(game.mapMode)) {
+    GameSystem.MEGA_DRIVE -> Color(0xE0B3261E)
+    GameSystem.MEGA_CD -> Color(0xE07A3B9A)
+    GameSystem.MASTER_SYSTEM -> Color(0xE01F5FA8)
+    GameSystem.GAME_GEAR -> Color(0xE0286B3C)
+    GameSystem.SG_1000 -> Color(0xE0A0601A)
+}
+
+/** "Cartridge · MD · USA", "Master System · SMS · Japan": the console and what kind of file it is. */
 internal fun GameEntity.formatLine(): String = listOfNotNull(
-    if (mapMode == MdHeader.CartType.MEGA_CD.name) "CD" else "Cartridge",
+    when (val sys = GameSystem.of(mapMode)) {
+        GameSystem.MEGA_CD -> "CD"
+        GameSystem.MEGA_DRIVE -> "Cartridge"
+        else -> sys.label
+    },
     fileName.substringAfterLast('.', "").uppercase().takeIf { it.isNotEmpty() },
     regionLabel(),
 ).joinToString(" · ")
@@ -166,13 +187,13 @@ internal fun lastPlayedLabel(game: GameEntity): String =
 /** Grid view: cover tile with the title underneath. Tap to play, long-press (or ⋮) for the game menu. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun CoverGridItem(game: GameEntity, onPlay: () -> Unit, onDetails: () -> Unit, modifier: Modifier = Modifier) {
+fun CoverGridItem(game: GameEntity, onPlay: () -> Unit, onDetails: () -> Unit, modifier: Modifier = Modifier, showSystem: Boolean = false) {
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
             .combinedClickable(onClickLabel = "Play", onLongClickLabel = "Game menu", onClick = onPlay, onLongClick = onDetails),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        BoxArt(game, Modifier.fillMaxWidth())
+        BoxArt(game, Modifier.fillMaxWidth(), systemBadge = if (showSystem) GameSystem.of(game.mapMode).short else null)
         Text(game.displayTitle, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

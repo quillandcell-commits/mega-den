@@ -116,6 +116,8 @@ class HomeActions(
     val onLicenses: () -> Unit,
     /** Settings > Cover art (download switch, refresh, clear cache). */
     val onCoverSettings: () -> Unit,
+    /** Settings > Console BIOS (optional, the player's own Master System / Game Gear BIOS). */
+    val onBiosSettings: () -> Unit = {},
     /** The other Den apps to show (listed ones; debug builds show all). */
     val familyApps: List<DenApp>,
     /** Sister apps with games found in the player's folders. */
@@ -182,6 +184,7 @@ fun HomeScreen(state: LibraryUiState, actions: HomeActions, snackbar: SnackbarHo
                                     )
                                 }
                                 DropdownMenuItem(text = { Text("Cover art") }, onClick = { settingsOpen = false; actions.onCoverSettings() })
+                                DropdownMenuItem(text = { Text("Console BIOS (optional)") }, onClick = { settingsOpen = false; actions.onBiosSettings() })
                                 HorizontalDivider()
                                 if (actions.familyApps.isNotEmpty()) {
                                     DropdownMenuItem(text = { Text("More from the Den") }, onClick = { settingsOpen = false; familyDialog = true })
@@ -222,7 +225,8 @@ fun HomeScreen(state: LibraryUiState, actions: HomeActions, snackbar: SnackbarHo
                         )
                         else -> StartCard(
                             title = "Welcome to your Den",
-                            body = "Point the app at the folder where you keep your own 16-bit game files (.md, .gen, .bin, .smd, .zip or .7z; CD games as .cue + .bin, .iso or .chd). " +
+                            body = "Point the app at the folder where you keep your own game files: Mega Drive (.md, .gen, .bin, .smd), Mega CD (.cue, .iso, .chd), " +
+                                "Master System (.sms), Game Gear (.gg) and SG-1000 (.sg, .sc), also in .zip or .7z. " +
                                 "No games are included, and your games and saves are never uploaded.",
                             button = "Choose my games folder",
                             onClick = actions.onAddGames,

@@ -45,6 +45,45 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
     fun setSwapPlayers(swap: Boolean) = app.controllers.setSwapPlayers(swap)
     val sessionMessages: SharedFlow<String> = session.messages
 
+    // ------------------------------------------------------------------ console BIOS -------
+
+    private val _biosStatus = MutableStateFlow(readBios())
+    /** Optional Master System / Game Gear BIOS files the player added (never bundled). */
+    val biosStatus: StateFlow<com.quillandcell.megaden.ui.library.BiosStatus> = _biosStatus.asStateFlow()
+
+    private fun readBios() = com.quillandcell.megaden.ui.library.BiosStatus(
+        masterSystem = java.io.File(session.systemDir, com.quillandcell.megaden.emu.EightBitOptions.BIOS_SMS).isFile,
+        gameGear = java.io.File(session.systemDir, com.quillandcell.megaden.emu.EightBitOptions.BIOS_GG).isFile,
+    )
+
+    private fun biosFile(system: com.quillandcell.megaden.rom.GameSystem) = java.io.File(
+        session.systemDir,
+        if (system == com.quillandcell.megaden.rom.GameSystem.GAME_GEAR) com.quillandcell.megaden.emu.EightBitOptions.BIOS_GG
+        else com.quillandcell.megaden.emu.EightBitOptions.BIOS_SMS,
+    )
+
+    /** Copies the player's own BIOS dump into app storage (sizes checked: real BIOS dumps are 1 KB-256 KB). */
+    fun addBios(system: com.quillandcell.megaden.rom.GameSystem, uri: Uri) = viewModelScope.launch {
+        val result = runCatching {
+            withContext(Dispatchers.IO) {
+                val bytes = app.contentResolver.openInputStream(uri)?.use { com.quillandcell.megaden.saves.SaveFiles.readAtMost(it, 512 * 1024) }
+                    ?: error("Couldn't read that file")
+                require(bytes.size in 1024..256 * 1024 && bytes.size % 1024 == 0) { "That doesn't look like a ${system.label} BIOS (wrong size)" }
+                val out = biosFile(system)
+                val tmp = java.io.File(out.path + ".tmp")
+                tmp.writeBytes(bytes)
+                check(tmp.renameTo(out)) { "Couldn't save it" }
+            }
+        }
+        _biosStatus.value = readBios()
+        _message.value = result.fold({ "${system.label} BIOS added" }, { it.message ?: "Couldn't add the BIOS" })
+    }
+
+    fun removeBios(system: com.quillandcell.megaden.rom.GameSystem) = viewModelScope.launch {
+        withContext(Dispatchers.IO) { biosFile(system).delete() }
+        _biosStatus.value = readBios()
+    }
+
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
@@ -147,8 +186,11 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
     fun cheats(gameId: Long) = app.database.cheats().observeForGame(gameId)
 
     /** Adds or edits a cheat. Returns an error message if the code isn't valid. */
+    /** True while an 8-bit (Master System / Game Gear / SG-1000) game runs: its own cheat formats. */
+    private val eightBitRunning get() = (session.state.value as? com.quillandcell.megaden.emu.EmulatorState.Running)?.system?.eightBit == true
+
     suspend fun saveCheat(gameId: Long, existing: CheatEntity?, description: String, code: String): String? {
-        val parsed = CheatCodes.parse(code)
+        val parsed = CheatCodes.parse(code, eightBitRunning)
         if (parsed is CheatCodes.Result.Invalid) return parsed.message
         val format = (parsed as CheatCodes.Result.Valid).format
         val cheat = existing?.copy(description = description.ifBlank { code.trim() }, code = code.trim(), format = format)
@@ -164,9 +206,10 @@ class DenViewModel(private val app: DenApplication) : ViewModel() {
             withContext(Dispatchers.IO) {
                 val bytes = app.contentResolver.openInputStream(source)?.use { com.quillandcell.megaden.saves.SaveFiles.readAtMost(it, 1024 * 1024) }
                     ?: error("Couldn't read that file")
-                val parsed = CheatFiles.parse(bytes)
+                val eight = eightBitRunning
+                val parsed = CheatFiles.parse(bytes, eight)
                 for (e in parsed.entries) {
-                    val format = (CheatCodes.parse(e.code) as CheatCodes.Result.Valid).format
+                    val format = (CheatCodes.parse(e.code, eight) as CheatCodes.Result.Valid).format
                     app.database.cheats().upsert(
                         CheatEntity(gameId = gameId, description = e.description.take(80), code = e.code, format = format, enabled = e.enabled),
                     )

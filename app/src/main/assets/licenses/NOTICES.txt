@@ -25,6 +25,82 @@ ClownMDEmu (libretro port) - Mega Drive / Genesis emulator core
                                   loading a save state (fixes wrong colours)
 
 ----------------------------------------------------------------------
+Gearsystem (libretro port) - Master System / Game Gear / SG-1000 emulator core
+  Copyright (C) 2013 Ignacio Sanchez and contributors
+  License: GNU General Public License v3 or later (see "GNU General Public License v3")
+  Source:  https://github.com/drhelius/Gearsystem
+           commit 090621cce273b2b98cbfeca21e7c84e2cd849404 (exact copy in third_party/gearsystem-libretro
+           of the app source)
+  Modified by Quill and Cell LLC (third_party/patches/gearsystem in the app source):
+    Upstream ships the YM2413 (FM sound) emulator from Genesis Plus GX, whose license forbids
+    commercial use. Mega Den removes it and uses emu2413 (MIT, below) instead, through a small
+    adapter (src/audio/emu2413/ym2413_shim.c); YM2413.cpp asks the adapter for the register latch.
+  Mega Den combines this GPLv3 core with its own AGPLv3 code, as both licenses allow (GPLv3 s.13).
+
+  Parts of Gearsystem with their own licenses:
+    Sms_Snd_Emu (Sms_Apu) and Blip_Buffer - Copyright (C) 2003-2006 Shay Green
+      License: GNU Lesser General Public License v2.1 or later (see "GNU Lesser General Public License v2.1")
+    Stereo_Buffer - Copyright (C) 2003-2004 Shay Green
+      License: GNU General Public License v2 or later (used here under version 3)
+    miniz - Rich Geldreich, Tenacious Software LLC, RAD Game Tools, Valve Software, Martin Raiber
+      License: MIT
+
+Copyright 2013-2014 RAD Game Tools and Valve Software
+Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+All Rights Reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+----------------------------------------------------------------------
+emu2413 - YM2413 (OPLL) FM sound chip emulator
+  Copyright (c) 2001-2019 Mitsutaka Okazaki
+  Source: https://github.com/digital-sound-antiques/emu2413
+  commit cfcf0386c8bc1eba283cd032c5e27e75ee10d94d
+
+The MIT License (MIT)
+
+Copyright (c) 2001-2019 Mitsutaka Okazaki
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----------------------------------------------------------------------
+Den 8-bit demo games (Lantern Hop, Pocket Lantern, Target Den, Brick Garden, Den Test BIOS)
+  Written for this app's tests (tools/homebrew8 in the app source); not included in the app.
+  Dedicated to the public domain (CC0).
+
+----------------------------------------------------------------------
 clowncommon, clowncd, clownresampler
   Copyright (c) 2021-2023 Clownacy
   License: Zero-Clause BSD

@@ -63,6 +63,10 @@ fun TouchOverlay(
     visible: Set<ControlId>,
     diagonalAssist: Boolean,
     sixButton: Boolean,
+    /** Master System / Game Gear / SG-1000: the 2-button pad. */
+    eightBit: Boolean = false,
+    /** START, or PAUSE on the Master System and SG-1000. */
+    startLabel: String = "START",
     haptics: Boolean,
     fastForwardOn: Boolean,
     rewinding: Boolean,
@@ -94,6 +98,7 @@ fun TouchOverlay(
             resolver.geometry = geometry
             resolver.diagonalAssist = diagonalAssist
             resolver.sixButton = sixButton
+            resolver.eightBit = eightBit
         }
 
         Canvas(
@@ -131,7 +136,7 @@ fun TouchOverlay(
                     }
                 },
         ) {
-            drawControls(geometry, measurer, layout.opacity, shown, fastForwardOn, rewinding, editing = false, theme = theme, sixButton = sixButton)
+            drawControls(geometry, measurer, layout.opacity, shown, fastForwardOn, rewinding, editing = false, theme = theme, sixButton = sixButton, eightBit = eightBit, startLabel = startLabel)
         }
 
         // TalkBack: the canvas is one big touch surface, so give the tap-able buttons their own
@@ -170,6 +175,8 @@ internal fun DrawScope.drawControls(
     editing: Boolean,
     theme: TouchTheme = TouchTheme.LAVENDER,
     sixButton: Boolean = false,
+    eightBit: Boolean = false,
+    startLabel: String = "START",
 ) {
     val k = opacity / 0.55f
     val base = theme.base.copy(alpha = (theme.base.alpha * k).coerceAtMost(1f))
@@ -181,9 +188,9 @@ internal fun DrawScope.drawControls(
         val box = geometry.box(id) ?: continue
         when (id) {
             ControlId.DPAD -> drawDpad(box, b, base, line, pressed)
-            ControlId.FACE -> drawFace(box, b, base, line, pressed, measurer, sixButton)
+            ControlId.FACE -> drawFace(box, b, base, line, pressed, measurer, sixButton, eightBit)
             ControlId.MODE -> pill(box, "MODE", b and PadBits.MODE != 0, base, line, pressed, measurer, small = true)
-            ControlId.START -> pill(box, "START", b and PadBits.START != 0, base, line, pressed, measurer, small = true)
+            ControlId.START -> pill(box, startLabel, b and PadBits.START != 0, base, line, pressed, measurer, small = true)
             ControlId.REWIND -> round(box, "⏪", rewinding, base, line, pressed, measurer)
             ControlId.FAST_FORWARD -> round(box, "⏩", fastForwardOn, base, line, pressed, measurer)
             ControlId.MENU -> round(box, "☰", ControlId.MENU in state.active, base, line, pressed, measurer)
@@ -220,10 +227,10 @@ private fun DrawScope.drawDpad(box: Box, bits: Int, base: Color, line: Color, pr
     drawRect(base, Offset(c.x - arm / 2f, c.y - arm / 2f), Size(arm, arm))
 }
 
-private fun DrawScope.drawFace(box: Box, bits: Int, base: Color, line: Color, pressed: Color, measurer: TextMeasurer, sixButton: Boolean) {
+private fun DrawScope.drawFace(box: Box, bits: Int, base: Color, line: Color, pressed: Color, measurer: TextMeasurer, sixButton: Boolean, eightBit: Boolean = false) {
     // The 6-button pad's X Y Z row is a little smaller, like the real controller.
     val big = box.width * PadMath.FACE_BUTTON_RADIUS
-    for ((button, offset) in PadMath.faceButtonCenters(box.width, box.height, sixButton)) {
+    for ((button, offset) in PadMath.faceButtonCenters(box.width, box.height, sixButton, eightBit)) {
         val small = button.bit == PadBits.X || button.bit == PadBits.Y || button.bit == PadBits.Z
         val radius = if (small) big * 0.82f else big
         val c = Offset(box.centerX + offset.first, box.centerY + offset.second)

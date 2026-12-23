@@ -1,5 +1,8 @@
 package com.quillandcell.megaden.ui.library
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import com.quillandcell.megaden.rom.GameSystem
 import com.quillandcell.megaden.Brand
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -89,6 +92,8 @@ class LibraryActions(
     val onToggleFavorite: (GameEntity) -> Unit,
     val onQuery: (String) -> Unit,
     val onFilter: (LibraryFilter) -> Unit,
+    /** Library tab: one console's games (null = all). */
+    val onSystem: (GameSystem?) -> Unit = {},
     val onBootTestPattern: () -> Unit,
     val onLicenses: () -> Unit,
     /** Shows the first-run "how it works" cards again. */
@@ -257,7 +262,8 @@ fun LibraryScreen(
                     !state.hasFolders && state.totalGames == 0 -> item(span = full, key = "empty") { EmptyLibrary(actions) }
                     state.totalGames == 0 && !state.scan.running -> item(span = full, key = "none") {
                         Text(
-                            "No 16-bit games (.md, .gen, .bin, .smd, .zip or .7z; CD games as .cue + .bin, .iso or .chd) found in your folders yet. Pull down to rescan.",
+                            "No games found in your folders yet: Mega Drive (.md, .gen, .bin, .smd), Mega CD (.cue + .bin, .iso, .chd), " +
+                                "Master System (.sms), Game Gear (.gg) or SG-1000 (.sg, .sc), also inside .zip or .7z. Pull down to rescan.",
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth().padding(32.dp),
                         )
@@ -287,7 +293,7 @@ fun LibraryScreen(
                         }
                         items(state.games, key = { it.id }) { game ->
                             if (state.view == LibraryView.GRID) {
-                                CoverGridItem(game, onPlay = { actions.onPlay(game) }, onDetails = { detailsId = game.id })
+                                CoverGridItem(game, onPlay = { actions.onPlay(game) }, onDetails = { detailsId = game.id }, showSystem = state.multiSystem && state.system == null)
                             } else {
                                 CoverListItem(game, onPlay = { actions.onPlay(game) }, onDetails = { detailsId = game.id })
                             }
@@ -317,11 +323,28 @@ fun LibraryScreen(
 @Composable
 private fun SearchAndFilters(state: LibraryUiState, actions: LibraryActions) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (state.multiSystem) {
+            // One "library" per console, or everything together.
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = state.system == null,
+                    onClick = { actions.onSystem(null) },
+                    label = { Text("All systems (${state.totalGames})") },
+                )
+                state.systems.forEach { (sys, count) ->
+                    FilterChip(
+                        selected = state.system == sys,
+                        onClick = { actions.onSystem(sys) },
+                        label = { Text("${sys.label} ($count)") },
+                    )
+                }
+            }
+        }
         OutlinedTextField(
             value = state.query,
             onValueChange = actions.onQuery,
             singleLine = true,
-            placeholder = { Text("Search ${state.totalGames} games") },
+            placeholder = { Text(state.system?.let { sys -> "Search ${state.systems.firstOrNull { it.first == sys }?.second ?: 0} ${sys.label} games" } ?: "Search ${state.totalGames} games") },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             trailingIcon = {
                 if (state.query.isNotEmpty()) {
@@ -365,7 +388,8 @@ private fun EmptyLibrary(actions: LibraryActions) {
         Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.size(140.dp))
         Text("Welcome to your Den", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Point the app at the folder where you keep your own 16-bit game files (.md, .gen, .bin, .smd, .zip or .7z; CD games as .cue + .bin, .iso or .chd). " +
+            "Point the app at the folder where you keep your own game files: Mega Drive (.md, .gen, .bin, .smd), Mega CD (.cue + .bin, .iso, .chd), " +
+                "Master System (.sms), Game Gear (.gg) and SG-1000 (.sg, .sc), also inside .zip or .7z. " +
                 "No games are included, and your games and saves are never uploaded.",
             textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 420.dp),

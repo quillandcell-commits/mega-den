@@ -8,14 +8,24 @@ import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 /**
- * A Mega Drive game read from a file the user owns: the ROM as plain bytes (copier dumps already
+ * A cartridge game (Mega Drive, or 8-bit Master System / Game Gear / SG-1000) read from a file the user owns: the ROM as plain bytes (copier dumps already
  * converted by [RomNormalizer]) and the name of the ROM inside.
  */
 class RomPayload(val romName: String, rawBytes: ByteArray) {
-    private val normalized = RomNormalizer.normalize(rawBytes, romName)
+    /** Master System / Game Gear / SG-1000, or null for a Mega Drive cartridge. */
+    val eightBit: GameSystem? = EightBit.detect(romName, rawBytes)
+    private val normalized =
+        if (eightBit != null) RomNormalizer.Result(EightBit.stripCopierHeader(rawBytes), RomNormalizer.Layout.PLAIN)
+        else RomNormalizer.normalize(rawBytes, romName)
     val bytes: ByteArray get() = normalized.bytes
     val layout: RomNormalizer.Layout get() = normalized.layout
-    val header: MdHeader? by lazy { MdHeader.parse(bytes) }
+    /** Mega Drive header (null for 8-bit games, which have no such header). */
+    val header: MdHeader? by lazy { if (eightBit != null) null else MdHeader.parse(bytes) }
+    val system: GameSystem get() = eightBit ?: GameSystem.MEGA_DRIVE
+    /** CRC32 of the game data (8-bit games: computed here; Mega Drive: from the header parse). */
+    val crc32: Long by lazy { header?.crc32 ?: EightBit.crc32(bytes) }
+    /** True if this is a game the app can play. */
+    val isGame: Boolean get() = eightBit != null || header != null
 }
 
 /**
@@ -49,7 +59,7 @@ object RomReader {
                     for (entry in sz.entries) {
                         val entryName = entry.name.substringAfterLast('/').substringAfterLast('\\')
                         if (entry.isDirectory || entryName.startsWith(".") || !RomFormats.isRom(entryName)) continue
-                        if (entry.size > RomFormats.MAX_ROM_BYTES) throw IOException("File is too large to be a 16-bit cartridge game")
+                        if (entry.size > RomFormats.MAX_ROM_BYTES) throw IOException("File is too large to be a cartridge game")
                         return RomPayload(entryName, sz.getInputStream(entry).use { readLimited(it) })
                     }
                     return null
@@ -79,7 +89,7 @@ object RomReader {
     fun readLimited(
         input: InputStream,
         limit: Int = RomFormats.MAX_ROM_BYTES,
-        tooLarge: String = "File is too large to be a 16-bit cartridge game",
+        tooLarge: String = "File is too large to be a cartridge game",
     ): ByteArray {
         val buffer = ByteArrayOutputStream()
         val chunk = ByteArray(64 * 1024)

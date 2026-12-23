@@ -33,7 +33,8 @@ internal val WELCOME_PAGES = listOf(
     WelcomePage(
         "Bring your own games",
         "${Brand.NAME} doesn't come with games. Tap \"Choose my games folder\" (or Add games) and pick the folder where you keep " +
-            "your own game files (.md, .gen, .bin, .smd, .zip or .7z; CD games as .cue + .bin, .iso or .chd). Pick the folder itself, not a file inside it.\n\n" +
+            "your own game files: Mega Drive (.md, .gen, .bin, .smd), Mega CD (.cue + .bin, .iso, .chd), Master System (.sms), " +
+            "Game Gear (.gg) and SG-1000 (.sg, .sc), also inside .zip or .7z. Pick the folder itself, not a file inside it.\n\n" +
             "Added more games later? Tap ⚙ on the home screen, then Rescan folders.",
     ),
     WelcomePage(

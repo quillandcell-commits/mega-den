@@ -41,7 +41,7 @@ import kotlinx.coroutines.launch
 /** Game Genie / Pro Action Replay codes for the running game. Changes apply immediately. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CheatsSheet(gameId: Long, vm: DenViewModel, onClose: () -> Unit) {
+fun CheatsSheet(gameId: Long, vm: DenViewModel, onClose: () -> Unit, eightBit: Boolean = false) {
     val cheats by remember(gameId) { vm.cheats(gameId) }.collectAsStateWithLifecycle(emptyList())
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf<CheatEntity?>(null) }
@@ -74,7 +74,12 @@ fun CheatsSheet(gameId: Long, vm: DenViewModel, onClose: () -> Unit) {
                 OutlinedTextField(
                     value = code, onValueChange = { code = it; error = null },
                     label = { Text("Code(s)") },
-                    supportingText = { Text(error ?: "Game Genie AAAA-AAAA or Pro Action Replay FF0001:0000. Several: one per line or joined with +") },
+                    supportingText = {
+                        Text(
+                            error ?: if (eightBit) "Game Genie 00A-12B or Pro Action Replay 00C0-0010. Several: one per line or joined with +"
+                            else "Game Genie AAAA-AAAA or Pro Action Replay FF0001:0000. Several: one per line or joined with +",
+                        )
+                    },
                     isError = error != null, minLines = 2, modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

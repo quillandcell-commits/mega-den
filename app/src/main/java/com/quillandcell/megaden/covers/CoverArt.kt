@@ -13,6 +13,7 @@ import com.quillandcell.megaden.data.db.GameEntity
 import com.quillandcell.megaden.data.library.DocEntry
 import com.quillandcell.megaden.data.library.SafDocumentTree
 import com.quillandcell.megaden.rom.MdHeader
+import com.quillandcell.megaden.rom.GameSystem
 import com.quillandcell.megaden.settings.GlobalSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -89,7 +90,34 @@ class CoverArt(
     }
 
     private fun isCd(game: GameEntity) = game.mapMode == MdHeader.CartType.MEGA_CD.name
-    private fun key(game: GameEntity) = "%08x".format(game.crc32 and 0xFFFFFFFFL) + if (isCd(game)) "_cd" else ""
+    private fun key(game: GameEntity) = "%08x".format(game.crc32 and 0xFFFFFFFFL) + when (GameSystem.of(game.mapMode)) {
+        GameSystem.MEGA_DRIVE -> ""
+        GameSystem.MEGA_CD -> "_cd"
+        GameSystem.MASTER_SYSTEM -> "_sms"
+        GameSystem.GAME_GEAR -> "_gg"
+        GameSystem.SG_1000 -> "_sg"
+    }
+
+    /** 8-bit name tables, loaded on first use (one per console). */
+    private val eightBitTables = java.util.concurrent.ConcurrentHashMap<GameSystem, CoverNames.Table>()
+
+    private fun tableFor(system: GameSystem): CoverNames.Table = when (system) {
+        GameSystem.MEGA_DRIVE, GameSystem.MEGA_CD -> table()
+        else -> eightBitTables.getOrPut(system) {
+            val file = when (system) { GameSystem.GAME_GEAR -> "gg_names.tsv"; GameSystem.SG_1000 -> "sg_names.tsv"; else -> "sms_names.tsv" }
+            runCatching {
+                context.assets.open("covers/$file").bufferedReader().useLines { lines -> CoverNames.Table.parse(lines, emptySequence()) }
+            }.getOrDefault(CoverNames.Table.EMPTY)
+        }
+    }
+
+    private fun repoFor(game: GameEntity): String = when (GameSystem.of(game.mapMode)) {
+        GameSystem.MEGA_DRIVE -> CoverNames.CART_REPO
+        GameSystem.MEGA_CD -> CoverNames.CD_REPO
+        GameSystem.MASTER_SYSTEM -> CoverNames.SMS_REPO
+        GameSystem.GAME_GEAR -> CoverNames.GG_REPO
+        GameSystem.SG_1000 -> CoverNames.SG_REPO
+    }
     private fun autoFile(game: GameEntity) = File(dir, key(game) + ".jpg")
 
     /** The picture to show for [game], or null for a generated tile. */
@@ -222,11 +250,11 @@ class CoverArt(
             if (!settings.coverDownload) break // switched off mid-run
             if (game.coverPath != null || autoFile(game).isFile) continue
             if (!retryMisses && key(game) in misses) continue
-            val names = CoverNames.candidates(table(), game.crc32, isCd(game), game.fileName, game.displayTitle, game.headerTitle)
+            val names = CoverNames.candidates(tableFor(GameSystem.of(game.mapMode)), game.crc32, isCd(game), game.fileName, game.displayTitle, game.headerTitle)
             var found = false
             try {
                 for (name in names) {
-                    val bmp = fetch(CoverNames.url(name, isCd(game))) ?: continue
+                    val bmp = fetch(CoverNames.url(name, repoFor(game))) ?: continue
                     save(bmp, autoFile(game))
                     prefs.edit { putString(key(game), "online") }
                     found = true

@@ -54,7 +54,11 @@ jstring errorOrNull(JNIEnv* env, bool ok, const std::string& error) {
 DEN_JNI(jstring, nativeInit)(JNIEnv* env, jobject, jstring coreLibrary, jstring systemDir, jstring saveDir) {
     host().setDirectories(toString(env, systemDir), toString(env, saveDir));
     std::string error;
-    bool ok = host().openCore(toString(env, coreLibrary), error);
+    const std::string library = toString(env, coreLibrary);
+    // Mega Den has two cores (16-bit: ClownMDEmu, 8-bit: Gearsystem). Switching is only done
+    // between games: the caller has stopped the emulation thread and unloaded the game.
+    if (host().coreOpen() && host().corePath() != library) host().closeCore();
+    bool ok = host().openCore(library, error);
     if (!ok) DEN_LOGE("init: %s", error.c_str());
     return errorOrNull(env, ok, error);
 }
@@ -191,6 +195,10 @@ DEN_JNI(void, nativeSetTurbo)(JNIEnv*, jobject, jint mask) {
 DEN_JNI(void, nativeSetCropLeft)(JNIEnv*, jobject, jboolean on) { host().setCropLeft(on); }
 
 DEN_JNI(void, nativeSetRunAhead)(JNIEnv*, jobject, jboolean on) { host().setRunAhead(on); }
+
+DEN_JNI(void, nativeSetFrameBlend)(JNIEnv*, jobject, jint percent) { host().setFrameBlend(percent); }
+
+DEN_JNI(void, nativeSetPointerOffscreen)(JNIEnv*, jobject, jboolean off) { host().setPointerOffscreen(off == JNI_TRUE); }
 
 DEN_JNI(void, nativeSetPortDevice)(JNIEnv*, jobject, jint port, jint device) {
     host().setPortDevice(port, static_cast<unsigned>(device));

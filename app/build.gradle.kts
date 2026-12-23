@@ -17,8 +17,8 @@ android {
         applicationId = "com.quillandcell.megaden"
         minSdk = 26
         targetSdk = 36 // Google Play requires Android 16 for new apps
-        versionCode = 4
-        versionName = "1.1.0"
+        versionCode = 5
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -125,6 +125,7 @@ ksp {
 dependencies {
     // The emulator core (AGPLv3), loaded at runtime by our JNI frontend.
     implementation(project(":core-clownmdemu"))
+    implementation(project(":core-gearsystem"))
 
     // Jetpack Compose (Material 3). BOM 2026.04.01 = Compose 1.11, the newest that still
     // builds with compileSdk 36 (Compose 1.12 / BOM 2026.08 requires compileSdk 37).

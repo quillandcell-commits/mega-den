@@ -33,7 +33,9 @@ object CheatCodes {
     /** The Action Replay's own two-group form, joined before splitting on spaces. */
     private val AR_PAIR = Regex("(?i)(?<![0-9A-Z:])([0-9A-F]{5})\\s+([0-9A-F]{5})(?![0-9A-Z])")
 
-    fun parse(input: String): Result {
+    /** [eightBit]: Master System / Game Gear / SG-1000 codes ([parse8]) instead of Mega Drive ones. */
+    fun parse(input: String, eightBit: Boolean = false): Result {
+        if (eightBit) return parse8(input)
         val joined = AR_PAIR.replace(input) { m ->
             val first = m.groupValues[1].toLong(16)
             val second = m.groupValues[2].toLong(16)
@@ -105,5 +107,44 @@ object CheatCodes {
         val address = (bytes[2].toLong() shl 16) or (bytes[1].toLong() shl 8) or bytes[4].toLong()
         val value = ((bytes[3] and 7) shl 13) or ((bytes[3] and 0xF8) shl 5) or bytes[0]
         return Decoded(address, value)
+    }
+
+    // ------------------------------------------------------------------ 8-bit -------------
+
+    /**
+     * Master System / Game Gear / SG-1000 codes, in the forms Gearsystem reads:
+     *   Game Genie          00A-12B   or   00A-12B-E6E   (hex; the long form only patches when
+     *                                                     the ROM byte matches)
+     *   Pro Action Replay   00C0-0010                     (00 + RAM address + value)
+     */
+    fun parse8(input: String): Result {
+        val tokens = input.uppercase().split(Regex("[+,\\s]+")).filter { it.isNotBlank() }
+        if (tokens.isEmpty()) return Result.Invalid("Enter at least one code")
+        val codes = mutableListOf<String>()
+        val formats = mutableSetOf<CheatFormat>()
+        for (token in tokens) {
+            val (code, format) = normalise8(token)
+                ?: return Result.Invalid("“$token” isn't a Game Genie (XXX-XXX) or Pro Action Replay (00XX-XXXX) code")
+            codes += code
+            formats += format
+        }
+        return Result.Valid(codes, formats.singleOrNull() ?: CheatFormat.RAW)
+    }
+
+    /** Canonical 8-bit form ("00A-12B", "00A-12B-E6E", "00C0-0010"), or null. */
+    fun normalise8(token: String): Pair<String, CheatFormat>? {
+        val t = token.uppercase()
+        val hex = t.replace("-", "")
+        if (!HEX.matches(hex)) return null
+        // Pro Action Replay: 8 digits, "00" first, dash after the 4th
+        if (hex.length == 8 && hex.startsWith("00") && (t.length == 8 || (t.length == 9 && t[4] == '-'))) {
+            return "${hex.substring(0, 4)}-${hex.substring(4)}" to CheatFormat.PRO_ACTION_REPLAY
+        }
+        // Game Genie: 6 or 9 digits in groups of 3
+        val gg3 = t.length == 7 && t[3] == '-' || t.length == 6
+        val gg9 = t.length == 11 && t[3] == '-' && t[7] == '-' || t.length == 9 && '-' !in t
+        if (hex.length == 6 && gg3) return "${hex.substring(0, 3)}-${hex.substring(3)}" to CheatFormat.GAME_GENIE
+        if (hex.length == 9 && gg9) return "${hex.substring(0, 3)}-${hex.substring(3, 6)}-${hex.substring(6)}" to CheatFormat.GAME_GENIE
+        return null
     }
 }

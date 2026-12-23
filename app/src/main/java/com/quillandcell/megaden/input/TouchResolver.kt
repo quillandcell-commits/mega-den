@@ -126,7 +126,17 @@ object PadMath {
         FaceButton(PadBits.Z, "Z", 0.32f, -0.30f),
     )
 
-    fun faceButtons(sixButton: Boolean): List<FaceButton> = if (sixButton) SIX else THREE
+    /** Master System / Game Gear / SG-1000 pad: buttons 1 and 2 (libretro B and A). */
+    private val EIGHT_BIT = listOf(
+        FaceButton(PadBits.B, "1", -0.20f, 0.07f),
+        FaceButton(PadBits.C, "2", 0.20f, -0.07f),
+    )
+
+    fun faceButtons(sixButton: Boolean, eightBit: Boolean = false): List<FaceButton> = when {
+        eightBit -> EIGHT_BIT
+        sixButton -> SIX
+        else -> THREE
+    }
 
     /**
      * Drawn radius of each button, as a fraction of the face area's width. The press radius is
@@ -136,18 +146,18 @@ object PadMath {
     const val FACE_BUTTON_RADIUS = 0.135f
     const val FACE_PRESS_FACTOR = 1.30f
 
-    fun face(dx: Float, dy: Float, width: Float, height: Float, sixButton: Boolean): Int {
+    fun face(dx: Float, dy: Float, width: Float, height: Float, sixButton: Boolean, eightBit: Boolean = false): Int {
         val r = width * FACE_BUTTON_RADIUS * FACE_PRESS_FACTOR
         var mask = 0
-        for (b in faceButtons(sixButton)) {
+        for (b in faceButtons(sixButton, eightBit)) {
             if (hypot(dx - b.fx * width, dy - b.fy * height * (width / height)) < r) mask = mask or b.bit
         }
         return mask
     }
 
     /** Button centres (relative to the face area's centre) for drawing. */
-    fun faceButtonCenters(width: Float, height: Float, sixButton: Boolean): List<Pair<FaceButton, Pair<Float, Float>>> =
-        faceButtons(sixButton).map { it to (it.fx * width to it.fy * height * (width / height)) }
+    fun faceButtonCenters(width: Float, height: Float, sixButton: Boolean, eightBit: Boolean = false): List<Pair<FaceButton, Pair<Float, Float>>> =
+        faceButtons(sixButton, eightBit).map { it to (it.fx * width to it.fy * height * (width / height)) }
 }
 
 data class TouchPoint(val id: Long, val x: Float, val y: Float)
@@ -174,6 +184,8 @@ class TouchResolver(
     var diagonalAssist: Boolean = true,
     /** 6-button layout (A B C + X Y Z + Mode) or the original 3-button pad. */
     var sixButton: Boolean = false,
+    /** The 8-bit consoles' 2-button pad (1, 2). */
+    var eightBit: Boolean = false,
 ) {
     private val owners = HashMap<Long, ControlId>()
     private var lastButtonsByControl = emptyMap<ControlId, Int>()
@@ -199,7 +211,7 @@ class TouchResolver(
             val box = geometry.box(id) ?: continue
             val bits = when (id) {
                 ControlId.DPAD -> PadMath.dpad(p.x - box.centerX, p.y - box.centerY, box.width / 2f, diagonalAssist)
-                ControlId.FACE -> PadMath.face(p.x - box.centerX, p.y - box.centerY, box.width, box.height, sixButton)
+                ControlId.FACE -> PadMath.face(p.x - box.centerX, p.y - box.centerY, box.width, box.height, sixButton, eightBit)
                 ControlId.MODE -> PadBits.MODE
                 ControlId.START -> PadBits.START
                 ControlId.REWIND -> { rewind = true; 0 }
@@ -225,5 +237,19 @@ class TouchResolver(
     fun reset() {
         owners.clear()
         lastButtonsByControl = emptyMap()
+    }
+}
+
+/**
+ * Master System / Game Gear / SG-1000 pads have buttons 1 and 2 (Gearsystem: libretro B and A,
+ * i.e. PadBits.B and PadBits.C) plus Start/Pause. A controller mapped for the Mega Drive still
+ * works: A also presses 1, and X / Y / Z also press 2. Pure, unit-tested.
+ */
+object EightBitPad {
+    fun translate(mask: Int): Int {
+        var out = mask and (PadBits.B or PadBits.C or PadBits.START or PadBits.UP or PadBits.DOWN or PadBits.LEFT or PadBits.RIGHT)
+        if (mask and PadBits.A != 0) out = out or PadBits.B
+        if (mask and (PadBits.X or PadBits.Y or PadBits.Z) != 0) out = out or PadBits.C
+        return out
     }
 }

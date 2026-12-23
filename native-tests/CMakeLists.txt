@@ -13,6 +13,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_subdirectory(../core-clownmdemu/src/main/cpp core-clownmdemu)
+add_subdirectory(../core-gearsystem/src/main/cpp core-gearsystem)
 
 set(FRONTEND "${CMAKE_CURRENT_SOURCE_DIR}/../app/src/main/cpp/frontend")
 add_executable(den_host_tests
@@ -35,3 +36,20 @@ set(TEST_ROM "${CMAKE_CURRENT_SOURCE_DIR}/../app/src/main/assets/testrom/den_tes
 enable_testing()
 add_test(NAME den_host_tests
          COMMAND den_host_tests $<TARGET_FILE:clownmdemu_libretro> ${TEST_ROM} ${CMAKE_CURRENT_BINARY_DIR}/scratch)
+
+# 8-bit core (Gearsystem) with Mega Den's homebrew test games (tools/homebrew8).
+add_executable(den_host_tests_8bit
+    host_tests_8bit.cpp
+    ${FRONTEND}/core_api.cpp
+    ${FRONTEND}/libretro_host.cpp
+    ${FRONTEND}/state_file.cpp
+    ${FRONTEND}/audio_resampler.cpp
+    ${FRONTEND}/clownresampler_impl.c)
+target_include_directories(den_host_tests_8bit PRIVATE ${FRONTEND} ${CMAKE_CURRENT_SOURCE_DIR}/../third_party/clownresampler)
+target_link_libraries(den_host_tests_8bit dl pthread)
+target_compile_options(den_host_tests_8bit PRIVATE -Wall -Wextra -O2)
+add_dependencies(den_host_tests_8bit gearsystem_libretro clownmdemu_libretro)
+set(HOMEBREW8 "${CMAKE_CURRENT_SOURCE_DIR}/../app/src/test/resources/homebrew8")
+add_test(NAME den_host_tests_8bit
+         COMMAND den_host_tests_8bit $<TARGET_FILE:gearsystem_libretro> ${HOMEBREW8} ${CMAKE_CURRENT_BINARY_DIR}/scratch8
+                 $<TARGET_FILE:clownmdemu_libretro> ${TEST_ROM})

@@ -4,14 +4,15 @@ Mega Den store listing translations
 App name: Mega Den: Emulador Mega Drive
 Short description: Emulador de Mega Drive con mando real de 6 botones. Juega tus propios juegos.
 Full description:
-Mega Den ejecuta tus propios archivos de juegos de Mega Drive / Genesis (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Una sola compra, todo incluido. La aplicación está en inglés.
+Mega Den ejecuta tus propios archivos de juegos de Mega Drive / Genesis (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Ahora también con juegos de 8 bits de Master System, Game Gear y SG-1000, gracias al motor Gearsystem. Una sola compra, todo incluido. La aplicación está en inglés.
 
 • Una biblioteca a la altura: cuadrícula de portadas o lista, búsqueda y orden (A–Z, jugados recientemente, más jugados, añadidos recientemente). Portadas automáticas opcionales, imágenes de tus carpetas de juegos o tus propias fotos
 • Mando táctil real de 3 y 6 botones que puedes mover y redimensionar, además de mandos Bluetooth y USB, hasta 4 jugadores
 • Rebobinado, avance rápido 2×/4× y estados de guardado ilimitados con miniaturas
 • Juegos del accesorio de CD (.cue/.bin, .iso, .chd) sin necesidad de BIOS
+• Master System (.sms), Game Gear (.gg) y SG-1000 / SC-3000 (.sg, .sc): estados de guardado, rebobinado, trucos y mando táctil de 2 botones; unidad de sonido FM, región NTSC/PAL, Light Phaser táctil y la pantalla real de 160×144 de Game Gear con filtro LCD
 • Todas las regiones: automática o forzada a EE. UU., Europa o Japón
-• .md, .gen, .bin y .smd, también dentro de .zip o .7z; parches IPS/BPS/UPS para traducciones y ROM hacks
+• .md, .gen, .bin, .smd, .sms, .gg, .sg y .sc, también dentro de .zip o .7z; parches IPS/BPS/UPS para traducciones y ROM hacks
 • Códigos Game Genie y Pro Action Replay, y archivos de trucos de RetroArch y de PC
 • Filtros CRT y LCD, tamaño de imagen y opciones de pantalla panorámica
 
@@ -19,7 +20,7 @@ Descarga opcional de portadas; sin anuncios, sin rastreo, sin cuentas. Con las p
 
 Mega Den no incluye juegos, BIOS ni portadas. Juega solo a juegos que poseas. Software libre (AGPLv3): github.com/quillandcell-commits/mega-den
 
-Genesis y Mega Drive son marcas comerciales de Sega. Mega Den no está afiliado a Sega ni cuenta con su aprobación o patrocinio.
+Genesis, Mega Drive, Master System, Game Gear y SG-1000 son marcas comerciales de Sega. Mega Den no está afiliado a Sega ni cuenta con su aprobación o patrocinio.
 
 ¿Preguntas? support@quillandcell.com (en inglés).
 
@@ -27,14 +28,15 @@ Genesis y Mega Drive son marcas comerciales de Sega. Mega Den no está afiliado 
 App name: Mega Den: Emulador Mega Drive
 Short description: Emulador de Mega Drive com controle real de 6 botões. Use seus próprios jogos.
 Full description:
-Mega Den roda seus próprios arquivos de jogos de Mega Drive / Genesis (16 bits), incluindo os jogos do acessório de CD, com o motor de código aberto ClownMDEmu. Uma única compra, tudo incluído. O app está em inglês.
+Mega Den roda seus próprios arquivos de jogos de Mega Drive / Genesis (16 bits), incluindo os jogos do acessório de CD, com o motor de código aberto ClownMDEmu. Agora também com jogos de 8 bits de Master System, Game Gear e SG-1000, com o motor Gearsystem. Uma única compra, tudo incluído. O app está em inglês.
 
 • Uma biblioteca caprichada: grade de capas ou lista, busca e ordenação (A–Z, jogados recentemente, mais jogados, adicionados recentemente). Capas automáticas opcionais, imagens das suas pastas de jogos ou suas próprias fotos
 • Controle de toque real de 3 e 6 botões que você pode mover e redimensionar, além de controles Bluetooth e USB, até 4 jogadores
 • Rebobinar, avanço rápido 2×/4× e save states ilimitados com miniaturas
 • Jogos do acessório de CD (.cue/.bin, .iso, .chd) sem precisar de BIOS
+• Master System (.sms), Game Gear (.gg) e SG-1000 / SC-3000 (.sg, .sc): save states, rebobinar, cheats e controle de toque de 2 botões; unidade de som FM, região NTSC/PAL, Light Phaser por toque e a tela real de 160×144 do Game Gear com filtro LCD
 • Todas as regiões: automática ou forçada para EUA, Europa ou Japão
-• .md, .gen, .bin e .smd, também dentro de .zip ou .7z; patches IPS/BPS/UPS para traduções e ROM hacks
+• .md, .gen, .bin, .smd, .sms, .gg, .sg e .sc, também dentro de .zip ou .7z; patches IPS/BPS/UPS para traduções e ROM hacks
 • Códigos Game Genie e Pro Action Replay, e arquivos de cheats do RetroArch e de PC
 • Filtros CRT e LCD, tamanho da imagem e opções de tela widescreen
 
@@ -42,7 +44,7 @@ Download opcional de capas; sem anúncios, sem rastreamento, sem contas. Com as 
 
 Mega Den não inclui jogos, BIOS nem capas. Jogue apenas jogos que você possui. Software livre (AGPLv3): github.com/quillandcell-commits/mega-den
 
-Genesis e Mega Drive são marcas registradas da Sega. Mega Den não é afiliado, endossado nem patrocinado pela Sega.
+Genesis, Mega Drive, Master System, Game Gear e SG-1000 são marcas registradas da Sega. Mega Den não é afiliado, endossado nem patrocinado pela Sega.
 
 Dúvidas? support@quillandcell.com (em inglês).
 
@@ -50,14 +52,15 @@ Dúvidas? support@quillandcell.com (em inglês).
 App name: Mega Den: Émulateur Mega Drive
 Short description: Émulateur Mega Drive avec une vraie manette 6 boutons. Pour vos propres jeux.
 Full description:
-Mega Den fait tourner vos propres fichiers de jeux Mega Drive / Genesis (16 bits), y compris les jeux de l'extension CD, grâce au moteur open source ClownMDEmu. Un seul achat, tout est inclus. L'application est en anglais.
+Mega Den fait tourner vos propres fichiers de jeux Mega Drive / Genesis (16 bits), y compris les jeux de l'extension CD, grâce au moteur open source ClownMDEmu. Et désormais les jeux 8 bits Master System, Game Gear et SG-1000, avec le moteur Gearsystem. Un seul achat, tout est inclus. L'application est en anglais.
 
 • Une bibliothèque soignée : grille de jaquettes ou liste, recherche et tri (A–Z, joués récemment, les plus joués, ajoutés récemment). Jaquettes automatiques en option, images de vos dossiers de jeux ou vos propres photos
 • Vraie manette tactile 3 et 6 boutons, déplaçable et redimensionnable, plus manettes Bluetooth et USB, jusqu'à 4 joueurs
 • Retour arrière, avance rapide 2×/4× et sauvegardes d'état illimitées avec miniatures
 • Jeux de l'extension CD (.cue/.bin, .iso, .chd) sans BIOS
+• Master System (.sms), Game Gear (.gg) et SG-1000 / SC-3000 (.sg, .sc) : sauvegardes d'état, retour arrière, codes de triche et manette tactile 2 boutons ; module sonore FM, région NTSC/PAL, Light Phaser au toucher et le véritable écran 160×144 de la Game Gear avec filtre LCD
 • Toutes les régions : automatique ou forcée en USA, Europe ou Japon
-• .md, .gen, .bin et .smd, aussi dans des .zip ou .7z ; patchs IPS/BPS/UPS pour les traductions et ROM hacks
+• .md, .gen, .bin, .smd, .sms, .gg, .sg et .sc, aussi dans des .zip ou .7z ; patchs IPS/BPS/UPS pour les traductions et ROM hacks
 • Codes Game Genie et Pro Action Replay, fichiers de triche RetroArch et PC
 • Filtres CRT et LCD, taille de l'image et options écran large
 
@@ -65,7 +68,7 @@ Téléchargement des jaquettes en option ; pas de publicité, pas de pistage, pa
 
 Mega Den n'inclut aucun jeu, BIOS ni jaquette. Jouez uniquement à des jeux que vous possédez. Logiciel libre (AGPLv3) : github.com/quillandcell-commits/mega-den
 
-Genesis et Mega Drive sont des marques de Sega. Mega Den n'est ni affilié à Sega, ni approuvé ou sponsorisé par Sega.
+Genesis, Mega Drive, Master System, Game Gear et SG-1000 sont des marques de Sega. Mega Den n'est ni affilié à Sega, ni approuvé ou sponsorisé par Sega.
 
 Des questions ? support@quillandcell.com (en anglais).
 
@@ -73,14 +76,15 @@ Des questions ? support@quillandcell.com (en anglais).
 App name: Mega Den: Mega-Drive-Emulator
 Short description: Mega-Drive-Emulator mit echtem 6-Tasten-Pad. Für deine eigenen Spiele.
 Full description:
-Mega Den spielt deine eigenen Mega Drive / Genesis-Spieldateien (16 Bit), auch Spiele für das CD-Zusatzgerät, mit der Open-Source-Engine ClownMDEmu. Ein Kauf, alles inklusive. Die App ist auf Englisch.
+Mega Den spielt deine eigenen Mega Drive / Genesis-Spieldateien (16 Bit), auch Spiele für das CD-Zusatzgerät, mit der Open-Source-Engine ClownMDEmu. Jetzt auch mit 8-Bit-Spielen für Master System, Game Gear und SG-1000, dank der Engine Gearsystem. Ein Kauf, alles inklusive. Die App ist auf Englisch.
 
 • Eine Bibliothek, die sich sehen lassen kann: Cover-Raster oder Liste, Suche und Sortierung (A–Z, zuletzt gespielt, meistgespielt, zuletzt hinzugefügt). Optionale automatische Cover, Bilder aus deinen Spieleordnern oder eigene Fotos
 • Echtes Touch-Pad mit 3 und 6 Tasten, verschieb- und skalierbar, dazu Bluetooth- und USB-Controller, bis zu 4 Spieler
 • Zurückspulen, 2×/4× Vorspulen und unbegrenzte Speicherstände mit Vorschaubild
 • Spiele für das CD-Zusatzgerät (.cue/.bin, .iso, .chd) ganz ohne BIOS
+• Master System (.sms), Game Gear (.gg) und SG-1000 / SC-3000 (.sg, .sc): Spielstände, Zurückspulen, Cheats und 2-Tasten-Touch-Pad; FM-Soundmodul, NTSC/PAL-Region, Light Phaser per Antippen und der echte 160×144-Bildschirm des Game Gear mit LCD-Filter
 • Jede Region: automatisch oder fest auf USA, Europa oder Japan
-• .md, .gen, .bin und .smd, auch in .zip oder .7z; IPS-/BPS-/UPS-Patches für Übersetzungen und ROM-Hacks
+• .md, .gen, .bin, .smd, .sms, .gg, .sg und .sc, auch in .zip oder .7z; IPS-/BPS-/UPS-Patches für Übersetzungen und ROM-Hacks
 • Game-Genie- und Pro-Action-Replay-Codes, Cheat-Dateien von RetroArch und PC
 • CRT- und LCD-Filter, Bildgröße und Breitbild-Optionen
 
@@ -88,7 +92,7 @@ Optionaler Cover-Download; keine Werbung, kein Tracking, keine Konten. Mit aktiv
 
 Mega Den enthält keine Spiele, kein BIOS und keine Cover. Spiele nur Spiele, die du besitzt. Freie Software (AGPLv3): github.com/quillandcell-commits/mega-den
 
-Genesis und Mega Drive sind Marken von Sega. Mega Den ist nicht mit Sega verbunden und wird nicht von Sega unterstützt oder gesponsert.
+Genesis, Mega Drive, Master System, Game Gear und SG-1000 sind Marken von Sega. Mega Den ist nicht mit Sega verbunden und wird nicht von Sega unterstützt oder gesponsert.
 
 Fragen? support@quillandcell.com (auf Englisch).
 
@@ -96,14 +100,15 @@ Fragen? support@quillandcell.com (auf Englisch).
 App name: Mega Den: Emulatore Mega Drive
 Short description: Emulatore Mega Drive con un vero pad a 6 tasti. Per i tuoi giochi.
 Full description:
-Mega Den esegue i tuoi file di giochi Mega Drive / Genesis (16 bit), compresi i giochi per l'accessorio CD, con il motore open source ClownMDEmu. Un solo acquisto, tutto incluso. L'app è in inglese.
+Mega Den esegue i tuoi file di giochi Mega Drive / Genesis (16 bit), compresi i giochi per l'accessorio CD, con il motore open source ClownMDEmu. Ora anche con i giochi a 8 bit di Master System, Game Gear e SG-1000, grazie al motore Gearsystem. Un solo acquisto, tutto incluso. L'app è in inglese.
 
 • Una libreria all'altezza: griglia di copertine o elenco, ricerca e ordinamento (A–Z, giocati di recente, più giocati, aggiunti di recente). Copertine automatiche facoltative, immagini dalle cartelle dei giochi o le tue foto
 • Vero pad touch a 3 e 6 tasti che puoi spostare e ridimensionare, più controller Bluetooth e USB, fino a 4 giocatori
 • Riavvolgimento, avanzamento veloce 2×/4× e salvataggi di stato illimitati con anteprime
 • Giochi per l'accessorio CD (.cue/.bin, .iso, .chd) senza BIOS
+• Master System (.sms), Game Gear (.gg) e SG-1000 / SC-3000 (.sg, .sc): salvataggi di stato, riavvolgimento, trucchi e pad touch a 2 tasti; unità sonora FM, regione NTSC/PAL, Light Phaser al tocco e il vero schermo 160×144 del Game Gear con filtro LCD
 • Tutte le regioni: automatica o forzata su USA, Europa o Giappone
-• .md, .gen, .bin e .smd, anche dentro .zip o .7z; patch IPS/BPS/UPS per traduzioni e ROM hack
+• .md, .gen, .bin, .smd, .sms, .gg, .sg e .sc, anche dentro .zip o .7z; patch IPS/BPS/UPS per traduzioni e ROM hack
 • Codici Game Genie e Pro Action Replay, file di trucchi di RetroArch e PC
 • Filtri CRT e LCD, dimensione dell'immagine e opzioni widescreen
 
@@ -111,7 +116,7 @@ Download facoltativo delle copertine; niente pubblicità, niente tracciamento, n
 
 Mega Den non include giochi, BIOS né copertine. Gioca solo ai giochi che possiedi. Software libero (AGPLv3): github.com/quillandcell-commits/mega-den
 
-Genesis e Mega Drive sono marchi di Sega. Mega Den non è affiliato, approvato né sponsorizzato da Sega.
+Genesis, Mega Drive, Master System, Game Gear e SG-1000 sono marchi di Sega. Mega Den non è affiliato, approvato né sponsorizzato da Sega.
 
 Domande? support@quillandcell.com (in inglese).
 
@@ -119,14 +124,15 @@ Domande? support@quillandcell.com (in inglese).
 App name: Mega Den: メガドライブエミュ
 Short description: 本物の6ボタンパッドを備えたメガドライブエミュレーター。自分のゲームで遊べます。
 Full description:
-Mega Denは、所有しているメガドライブ/Genesis（16ビット）のゲームファイルを遊べるエミュレーターです。CD周辺機器用のゲームにも対応し、オープンソースのClownMDEmuエンジンを使用しています。一度の購入ですべての機能が使えます。アプリは英語です。
+Mega Denは、所有しているメガドライブ/Genesis（16ビット）のゲームファイルを遊べるエミュレーターです。さらに、Gearsystemエンジンでマスターシステム、ゲームギア、SG-1000の8ビットゲームにも対応しました。CD周辺機器用のゲームにも対応し、オープンソースのClownMDEmuエンジンを使用しています。一度の購入ですべての機能が使えます。アプリは英語です。
 
 ・見やすいライブラリ：カバーのグリッド表示またはリスト表示、検索、並べ替え（A–Z、最近プレイ、プレイ時間順、追加順）。カバーアートの自動ダウンロード（任意）、ゲームフォルダの画像、自分の写真も使えます
 ・本物の3ボタン／6ボタンのタッチパッド（移動・サイズ変更可）、BluetoothとUSBのコントローラー、最大4人プレイ
 ・巻き戻し、2倍／4倍の早送り、サムネイル付きの無制限のステートセーブ
 ・CD周辺機器用ゲーム（.cue/.bin、.iso、.chd）はBIOS不要
+・マスターシステム（.sms）、ゲームギア（.gg）、SG-1000／SC-3000（.sg、.sc）：ステートセーブ、巻き戻し、チート、2ボタンのタッチパッド。FM音源ユニット、NTSC／PAL切り替え、タップで撃てるライトフェイザー、LCDフィルター付きのゲームギア本来の160×144画面
 ・すべての地域に対応：自動、または米国・欧州・日本に固定
-・.md、.gen、.bin、.smd（.zip・.7z内も可）、翻訳やROMハック用のIPS／BPS／UPSパッチ
+・.md、.gen、.bin、.smd、.sms、.gg、.sg、.sc（.zip・.7z内も可）、翻訳やROMハック用のIPS／BPS／UPSパッチ
 ・ゲームジーニーとプロアクションリプレイのコード、RetroArchやPC用のチートファイル
 ・CRT・LCDフィルター、画面サイズ、ワイド画面オプション
 
@@ -134,7 +140,7 @@ Mega Denは、所有しているメガドライブ/Genesis（16ビット）の�
 
 Mega Denにはゲーム、BIOS、カバーアートは含まれていません。所有しているゲームのみをプレイしてください。フリーソフトウェア（AGPLv3）：github.com/quillandcell-commits/mega-den
 
-GenesisとメガドライブはSegaの商標です。Mega DenはSegaと提携・承認・後援の関係にはありません。
+Genesis、メガドライブ、マスターシステム、ゲームギア、SG-1000はSegaの商標です。Mega DenはSegaと提携・承認・後援の関係にはありません。
 
 お問い合わせ：support@quillandcell.com（英語）
 
@@ -142,14 +148,15 @@ GenesisとメガドライブはSegaの商標です。Mega DenはSegaと提携・
 App name: Mega Den: 메가 드라이브 에뮬
 Short description: 진짜 6버튼 패드를 갖춘 메가 드라이브 에뮬레이터. 내 게임 파일로 플레이하세요.
 Full description:
-Mega Den은 직접 소유한 메가 드라이브 / Genesis(16비트) 게임 파일을 실행하는 에뮬레이터로, CD 주변기기용 게임도 지원하며 오픈 소스 ClownMDEmu 엔진을 사용합니다. 한 번 구매로 모든 기능을 이용할 수 있습니다. 앱은 영어로 되어 있습니다.
+Mega Den은 직접 소유한 메가 드라이브 / Genesis(16비트) 게임 파일을 실행하는 에뮬레이터로, CD 주변기기용 게임도 지원하며 오픈 소스 ClownMDEmu 엔진을 사용합니다. 이제 Gearsystem 엔진으로 마스터 시스템, 게임 기어, SG-1000의 8비트 게임도 실행합니다. 한 번 구매로 모든 기능을 이용할 수 있습니다. 앱은 영어로 되어 있습니다.
 
 • 보기 좋은 라이브러리: 커버 격자 또는 목록 보기, 검색, 정렬(A–Z, 최근 플레이, 가장 많이 플레이, 최근 추가). 선택 사항인 자동 커버 아트, 게임 폴더의 이미지 또는 직접 고른 사진
 • 위치와 크기를 바꿀 수 있는 진짜 3버튼·6버튼 터치 패드, 블루투스·USB 컨트롤러, 최대 4인 플레이
 • 되감기, 2배/4배 빨리 감기, 미리보기가 있는 무제한 상태 저장
 • CD 주변기기용 게임(.cue/.bin, .iso, .chd)은 BIOS 없이 실행
+• 마스터 시스템(.sms), 게임 기어(.gg), SG-1000 / SC-3000(.sg, .sc): 세이브 스테이트, 되감기, 치트, 2버튼 터치 패드; FM 사운드 유닛, NTSC/PAL 지역 선택, 탭으로 쏘는 라이트 페이저, LCD 필터를 지원하는 게임 기어 본래의 160×144 화면
 • 모든 지역: 자동 또는 미국·유럽·일본으로 고정
-• .md, .gen, .bin, .smd 파일(.zip·.7z 안의 파일 포함), 번역과 ROM 해킹용 IPS/BPS/UPS 패치
+• .md, .gen, .bin, .smd, .sms, .gg, .sg, .sc 파일(.zip·.7z 안의 파일 포함), 번역과 ROM 해킹용 IPS/BPS/UPS 패치
 • 게임 지니와 프로 액션 리플레이 코드, RetroArch 및 PC용 치트 파일
 • CRT·LCD 필터, 화면 크기, 와이드 화면 옵션
 
@@ -157,7 +164,7 @@ Mega Den은 직접 소유한 메가 드라이브 / Genesis(16비트) 게임 파�
 
 Mega Den에는 게임, BIOS, 커버 아트가 포함되어 있지 않습니다. 소유한 게임만 플레이하세요. 자유 소프트웨어(AGPLv3): github.com/quillandcell-commits/mega-den
 
-Genesis와 Mega Drive는 Sega의 상표입니다. Mega Den은 Sega와 제휴 관계가 없으며 Sega의 승인이나 후원을 받지 않았습니다.
+Genesis, Mega Drive, Master System, Game Gear, SG-1000은 Sega의 상표입니다. Mega Den은 Sega와 제휴 관계가 없으며 Sega의 승인이나 후원을 받지 않았습니다.
 
 문의: support@quillandcell.com (영어)
 
@@ -165,14 +172,15 @@ Genesis와 Mega Drive는 Sega의 상표입니다. Mega Den은 Sega와 제휴 관
 App name: Mega Den: Emulator Mega Drive
 Short description: Emulator Mega Drive dengan pad 6 tombol sungguhan. Mainkan game milikmu sendiri.
 Full description:
-Mega Den menjalankan file game Mega Drive / Genesis (16-bit) milikmu sendiri, termasuk game untuk aksesori CD, dengan mesin open source ClownMDEmu. Sekali beli, semua fitur langsung tersedia. Aplikasi ini berbahasa Inggris.
+Mega Den menjalankan file game Mega Drive / Genesis (16-bit) milikmu sendiri, termasuk game untuk aksesori CD, dengan mesin open source ClownMDEmu. Kini juga menjalankan game 8-bit Master System, Game Gear, dan SG-1000 dengan mesin Gearsystem. Sekali beli, semua fitur langsung tersedia. Aplikasi ini berbahasa Inggris.
 
 • Pustaka yang tertata: kisi sampul atau daftar, pencarian dan pengurutan (A–Z, baru dimainkan, paling sering dimainkan, baru ditambahkan). Sampul otomatis opsional, gambar dari folder game, atau fotomu sendiri
 • Pad sentuh 3 dan 6 tombol sungguhan yang bisa dipindah dan diubah ukurannya, plus kontroler Bluetooth dan USB, hingga 4 pemain
 • Putar mundur, percepat 2×/4×, dan save state tanpa batas dengan gambar kecil
 • Game aksesori CD (.cue/.bin, .iso, .chd) tanpa perlu BIOS
+• Master System (.sms), Game Gear (.gg), dan SG-1000 / SC-3000 (.sg, .sc): save state, rewind, cheat, dan pad sentuh 2 tombol; unit suara FM, region NTSC/PAL, Light Phaser dengan ketukan, dan layar asli Game Gear 160×144 dengan filter LCD
 • Semua region: otomatis atau dipaksa ke AS, Eropa, atau Jepang
-• .md, .gen, .bin, dan .smd, juga di dalam .zip atau .7z; patch IPS/BPS/UPS untuk terjemahan dan ROM hack
+• .md, .gen, .bin, .smd, .sms, .gg, .sg, dan .sc, juga di dalam .zip atau .7z; patch IPS/BPS/UPS untuk terjemahan dan ROM hack
 • Kode Game Genie dan Pro Action Replay, serta file cheat RetroArch dan PC
 • Filter CRT dan LCD, ukuran gambar, dan opsi layar lebar
 
@@ -180,7 +188,7 @@ Unduhan sampul opsional; tanpa iklan, tanpa pelacakan, tanpa akun. Saat sampul a
 
 Mega Den tidak menyertakan game, BIOS, atau sampul. Mainkan hanya game yang kamu miliki. Perangkat lunak bebas (AGPLv3): github.com/quillandcell-commits/mega-den
 
-Genesis dan Mega Drive adalah merek dagang Sega. Mega Den tidak berafiliasi dengan, didukung, atau disponsori oleh Sega.
+Genesis, Mega Drive, Master System, Game Gear, dan SG-1000 adalah merek dagang Sega. Mega Den tidak berafiliasi dengan, didukung, atau disponsori oleh Sega.
 
 Ada pertanyaan? support@quillandcell.com (dalam bahasa Inggris).
 
@@ -188,14 +196,15 @@ Ada pertanyaan? support@quillandcell.com (dalam bahasa Inggris).
 App name: Mega Den: Mega Drive Emülatörü
 Short description: Gerçek 6 tuşlu pede sahip Mega Drive emülatörü. Kendi oyunlarınızla oynayın.
 Full description:
-Mega Den, kendi Mega Drive / Genesis (16 bit) oyun dosyalarınızı, CD eklentisi oyunları dahil, açık kaynaklı ClownMDEmu motoruyla çalıştırır. Tek satın alma, her şey dahil. Uygulama İngilizcedir.
+Mega Den, kendi Mega Drive / Genesis (16 bit) oyun dosyalarınızı, CD eklentisi oyunları dahil, açık kaynaklı ClownMDEmu motoruyla çalıştırır. Artık Gearsystem motoruyla Master System, Game Gear ve SG-1000 8 bit oyunları da çalışıyor. Tek satın alma, her şey dahil. Uygulama İngilizcedir.
 
 • Göze hoş gelen bir kitaplık: kapak ızgarası veya liste, arama ve sıralama (A–Z, son oynananlar, en çok oynananlar, son eklenenler). İsteğe bağlı otomatik kapaklar, oyun klasörlerinizdeki görseller veya kendi fotoğraflarınız
 • Taşınabilen ve boyutu ayarlanabilen gerçek 3 ve 6 tuşlu dokunmatik ped, ayrıca Bluetooth ve USB kontrolcüler, 4 oyuncuya kadar
 • Geri sarma, 2×/4× hızlı ileri alma ve küçük resimli sınırsız durum kaydı
 • CD eklentisi oyunları (.cue/.bin, .iso, .chd) BIOS gerektirmeden
+• Master System (.sms), Game Gear (.gg) ve SG-1000 / SC-3000 (.sg, .sc): kayıt durumları, geri sarma, hileler ve 2 düğmeli dokunmatik pad; FM ses birimi, NTSC/PAL bölge seçimi, dokunarak ateş edilen Light Phaser ve LCD filtreli gerçek 160×144 Game Gear ekranı
 • Tüm bölgeler: otomatik ya da ABD, Avrupa veya Japonya'ya sabit
-• .md, .gen, .bin ve .smd, .zip veya .7z içinde de; çeviriler ve ROM hack'leri için IPS/BPS/UPS yamaları
+• .md, .gen, .bin, .smd, .sms, .gg, .sg ve .sc, .zip veya .7z içinde de; çeviriler ve ROM hack'leri için IPS/BPS/UPS yamaları
 • Game Genie ve Pro Action Replay kodları, RetroArch ve PC hile dosyaları
 • CRT ve LCD filtreleri, görüntü boyutu ve geniş ekran seçenekleri
 
@@ -203,7 +212,7 @@ Mega Den, kendi Mega Drive / Genesis (16 bit) oyun dosyalarınızı, CD eklentis
 
 Mega Den oyun, BIOS veya kapak görseli içermez. Yalnızca sahip olduğunuz oyunları oynayın. Özgür yazılım (AGPLv3): github.com/quillandcell-commits/mega-den
 
-Genesis ve Mega Drive, Sega'nın ticari markalarıdır. Mega Den, Sega ile bağlantılı değildir; Sega tarafından onaylanmamış veya desteklenmemiştir.
+Genesis, Mega Drive, Master System, Game Gear ve SG-1000, Sega'nın ticari markalarıdır. Mega Den, Sega ile bağlantılı değildir; Sega tarafından onaylanmamış veya desteklenmemiştir.
 
 Sorularınız mı var? support@quillandcell.com (İngilizce).
 
@@ -211,14 +220,15 @@ Sorularınız mı var? support@quillandcell.com (İngilizce).
 App name: Mega Den: Emulator Mega Drive
 Short description: Emulator Mega Drive z prawdziwym padem 6-przyciskowym. Graj we własne gry.
 Full description:
-Mega Den uruchamia Twoje własne pliki gier Mega Drive / Genesis (16 bitów), także gry na dodatek CD, dzięki silnikowi open source ClownMDEmu. Jeden zakup, wszystko w cenie. Aplikacja jest po angielsku.
+Mega Den uruchamia Twoje własne pliki gier Mega Drive / Genesis (16 bitów), także gry na dodatek CD, dzięki silnikowi open source ClownMDEmu. Teraz także gry 8-bitowe na Master System, Game Gear i SG-1000 dzięki silnikowi Gearsystem. Jeden zakup, wszystko w cenie. Aplikacja jest po angielsku.
 
 • Biblioteka z prawdziwego zdarzenia: siatka okładek lub lista, wyszukiwanie i sortowanie (A–Z, ostatnio grane, najczęściej grane, ostatnio dodane). Opcjonalne automatyczne okładki, obrazy z folderów z grami lub własne zdjęcia
 • Prawdziwy dotykowy pad 3- i 6-przyciskowy, który możesz przesuwać i zmieniać jego rozmiar, a także kontrolery Bluetooth i USB, do 4 graczy
 • Cofanie, przyspieszanie 2×/4× i nielimitowane zapisy stanu z miniaturami
 • Gry na dodatek CD (.cue/.bin, .iso, .chd) bez BIOS-u
+• Master System (.sms), Game Gear (.gg) i SG-1000 / SC-3000 (.sg, .sc): zapisy stanu, przewijanie wstecz, kody i dotykowy pad z 2 przyciskami; moduł dźwięku FM, region NTSC/PAL, Light Phaser na dotyk i prawdziwy ekran 160×144 Game Gear z filtrem LCD
 • Każdy region: automatycznie albo na stałe USA, Europa lub Japonia
-• .md, .gen, .bin i .smd, także w .zip lub .7z; łatki IPS/BPS/UPS do tłumaczeń i ROM hacków
+• .md, .gen, .bin, .smd, .sms, .gg, .sg i .sc, także w .zip lub .7z; łatki IPS/BPS/UPS do tłumaczeń i ROM hacków
 • Kody Game Genie i Pro Action Replay oraz pliki kodów z RetroArch i PC
 • Filtry CRT i LCD, rozmiar obrazu i opcje szerokiego ekranu
 
@@ -226,7 +236,7 @@ Opcjonalne pobieranie okładek; bez reklam, bez śledzenia, bez kont. Gdy okład
 
 Mega Den nie zawiera gier, BIOS-u ani okładek. Graj tylko w gry, które posiadasz. Wolne oprogramowanie (AGPLv3): github.com/quillandcell-commits/mega-den
 
-Genesis i Mega Drive są znakami towarowymi firmy Sega. Mega Den nie jest powiązany z firmą Sega ani przez nią zatwierdzony lub sponsorowany.
+Genesis, Mega Drive, Master System, Game Gear i SG-1000 są znakami towarowymi firmy Sega. Mega Den nie jest powiązany z firmą Sega ani przez nią zatwierdzony lub sponsorowany.
 
 Pytania? support@quillandcell.com (po angielsku).
 
@@ -234,14 +244,15 @@ Pytania? support@quillandcell.com (po angielsku).
 App name: Mega Den: Emulador Mega Drive
 Short description: Emulador de Mega Drive con control real de 6 botones. Usa tus propios juegos.
 Full description:
-Mega Den ejecuta tus propios archivos de juegos de Mega Drive / Genesis (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Una sola compra, todo incluido. La app está en inglés.
+Mega Den ejecuta tus propios archivos de juegos de Mega Drive / Genesis (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Ahora también con juegos de 8 bits de Master System, Game Gear y SG-1000, gracias al motor Gearsystem. Una sola compra, todo incluido. La app está en inglés.
 
 • Una biblioteca a la altura: cuadrícula de portadas o lista, búsqueda y orden (A–Z, jugados recientemente, más jugados, agregados recientemente). Portadas automáticas opcionales, imágenes de tus carpetas de juegos o tus propias fotos
 • Control táctil real de 3 y 6 botones que puedes mover y cambiar de tamaño, además de controles Bluetooth y USB, hasta 4 jugadores
 • Retroceso, avance rápido 2×/4× y estados guardados ilimitados con miniaturas
 • Juegos del accesorio de CD (.cue/.bin, .iso, .chd) sin necesidad de BIOS
+• Master System (.sms), Game Gear (.gg) y SG-1000 / SC-3000 (.sg, .sc): estados de guardado, rebobinado, trucos y mando táctil de 2 botones; unidad de sonido FM, región NTSC/PAL, Light Phaser táctil y la pantalla real de 160×144 de Game Gear con filtro LCD
 • Todas las regiones: automática o forzada a EE. UU., Europa o Japón
-• .md, .gen, .bin y .smd, también dentro de .zip o .7z; parches IPS/BPS/UPS para traducciones y ROM hacks
+• .md, .gen, .bin, .smd, .sms, .gg, .sg y .sc, también dentro de .zip o .7z; parches IPS/BPS/UPS para traducciones y ROM hacks
 • Códigos Game Genie y Pro Action Replay, y archivos de trucos de RetroArch y de PC
 • Filtros CRT y LCD, tamaño de imagen y opciones de pantalla panorámica
 
@@ -249,7 +260,7 @@ Descarga opcional de portadas; sin anuncios, sin rastreo, sin cuentas. Con las p
 
 Mega Den no incluye juegos, BIOS ni portadas. Juega solo los juegos que tengas. Software libre (AGPLv3): github.com/quillandcell-commits/mega-den
 
-Genesis y Mega Drive son marcas comerciales de Sega. Mega Den no está afiliado a Sega ni cuenta con su aprobación o patrocinio.
+Genesis, Mega Drive, Master System, Game Gear y SG-1000 son marcas comerciales de Sega. Mega Den no está afiliado a Sega ni cuenta con su aprobación o patrocinio.
 
 ¿Preguntas? support@quillandcell.com (en inglés).
 
@@ -257,14 +268,15 @@ Genesis y Mega Drive son marcas comerciales de Sega. Mega Den no está afiliado 
 App name: Mega Den: Emulador de Genesis
 Short description: Emulador de Genesis con control real de 6 botones. Usa tus propios juegos.
 Full description:
-Mega Den ejecuta tus propios archivos de juegos de Genesis / Mega Drive (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Una sola compra, todo incluido. La app está en inglés.
+Mega Den ejecuta tus propios archivos de juegos de Genesis / Mega Drive (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Ahora también con juegos de 8 bits de Master System, Game Gear y SG-1000, gracias al motor Gearsystem. Una sola compra, todo incluido. La app está en inglés.
 
 • Una biblioteca a la altura: cuadrícula de portadas o lista, búsqueda y orden (A–Z, jugados recientemente, más jugados, agregados recientemente). Portadas automáticas opcionales, imágenes de tus carpetas de juegos o tus propias fotos
 • Control táctil real de 3 y 6 botones que puedes mover y cambiar de tamaño, además de controles Bluetooth y USB, hasta 4 jugadores
 • Retroceso, avance rápido 2×/4× y estados guardados ilimitados con miniaturas
 • Juegos del accesorio de CD (.cue/.bin, .iso, .chd) sin necesidad de BIOS
+• Master System (.sms), Game Gear (.gg) y SG-1000 / SC-3000 (.sg, .sc): estados de guardado, rebobinado, trucos y mando táctil de 2 botones; unidad de sonido FM, región NTSC/PAL, Light Phaser táctil y la pantalla real de 160×144 de Game Gear con filtro LCD
 • Todas las regiones: automática o forzada a EE. UU., Europa o Japón
-• .md, .gen, .bin y .smd, también dentro de .zip o .7z; parches IPS/BPS/UPS para traducciones y ROM hacks
+• .md, .gen, .bin, .smd, .sms, .gg, .sg y .sc, también dentro de .zip o .7z; parches IPS/BPS/UPS para traducciones y ROM hacks
 • Códigos Game Genie y Pro Action Replay, y archivos de trucos de RetroArch y de PC
 • Filtros CRT y LCD, tamaño de imagen y opciones de pantalla panorámica
 
@@ -272,6 +284,6 @@ Descarga opcional de portadas; sin anuncios, sin rastreo, sin cuentas. Con las p
 
 Mega Den no incluye juegos, BIOS ni portadas. Juega solo los juegos que tengas. Software libre (AGPLv3): github.com/quillandcell-commits/mega-den
 
-Genesis y Mega Drive son marcas comerciales de Sega. Mega Den no está afiliado a Sega ni cuenta con su aprobación o patrocinio.
+Genesis, Mega Drive, Master System, Game Gear y SG-1000 son marcas comerciales de Sega. Mega Den no está afiliado a Sega ni cuenta con su aprobación o patrocinio.
 
 ¿Preguntas? support@quillandcell.com (en inglés).

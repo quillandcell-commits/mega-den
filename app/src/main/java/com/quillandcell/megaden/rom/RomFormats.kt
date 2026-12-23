@@ -3,10 +3,12 @@ package com.quillandcell.megaden.rom
 /** File types the app opens. Everything is Bring-Your-Own-File: nothing is ever bundled. */
 object RomFormats {
     /**
-     * Mega Drive / Genesis cartridge dumps. .smd and .md interleaved copier dumps are converted
-     * by [RomNormalizer]; .68k and .sgd are rarer names for the same plain data.
+     * Mega Drive / Genesis cartridge dumps (.smd and .md interleaved copier dumps are converted
+     * by [RomNormalizer]; .68k and .sgd are rarer names for the same plain data), plus the 8-bit
+     * cartridges: .sms Master System, .gg Game Gear, .sg / .sc / .mv SG-1000 family ([EightBit]).
+     * A .bin can be either: its header decides.
      */
-    val ROM_EXTENSIONS = setOf("md", "gen", "bin", "smd", "68k", "sgd")
+    val ROM_EXTENSIONS = setOf("md", "gen", "bin", "smd", "68k", "sgd") + EightBit.EXTENSIONS.keys
     val ARCHIVE_EXTENSIONS = setOf("zip", "7z")
 
     /** RAR archives aren't opened (see docs/DECISIONS.md): the library explains instead. */

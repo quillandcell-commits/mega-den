@@ -31,13 +31,18 @@ enum class ConsoleRegion(val label: String) {
 }
 
 /**
- * The console set-up for one game: pad type, multitap, region. Stored per game (keyed by its
- * save name) in GlobalSettings; most games keep the all-Auto default.
+ * The console set-up for one game: pad type, multitap, region, and for Master System games the
+ * FM sound unit and a Light Phaser. Stored per game (keyed by its save name) in GlobalSettings;
+ * most games keep the all-Auto default.
  */
 data class PortDevices(
     val pad: PadType = PadType.AUTO,
     val multitap: Multitap = Multitap.NONE,
     val region: ConsoleRegion = ConsoleRegion.AUTO,
+    /** Master System: unplug the FM sound unit (a few Japanese games sound better without it). */
+    val fmOff: Boolean = false,
+    /** Master System: a Light Phaser in port 1 (tap the picture to shoot). */
+    val lightPhaser: Boolean = false,
 ) {
     /** How many controller players the game can have (2, or 4 with a multitap). */
     val players: Int get() = multitap.players
@@ -49,18 +54,21 @@ data class PortDevices(
         PadType.AUTO -> header?.supportsSixButton == true
     }
 
-    fun encode(): String = "v2,${pad.name},${multitap.name},${region.name}"
+    fun encode(): String = "v3,${pad.name},${multitap.name},${region.name},${if (fmOff) 1 else 0},${if (lightPhaser) 1 else 0}"
 
     companion object {
         val DEFAULT = PortDevices()
 
         fun decode(text: String?): PortDevices {
             val parts = text?.split(',') ?: return DEFAULT
-            if (parts.size != 4 || parts[0] != "v2") return DEFAULT
+            val ok = (parts.size == 4 && parts[0] == "v2") || (parts.size == 6 && parts[0] == "v3")
+            if (!ok) return DEFAULT
             return PortDevices(
                 pad = PadType.entries.firstOrNull { it.name == parts[1] } ?: PadType.AUTO,
                 multitap = Multitap.entries.firstOrNull { it.name == parts[2] } ?: Multitap.NONE,
                 region = ConsoleRegion.entries.firstOrNull { it.name == parts[3] } ?: ConsoleRegion.AUTO,
+                fmOff = parts.getOrNull(4) == "1",
+                lightPhaser = parts.getOrNull(5) == "1",
             )
         }
     }

@@ -111,6 +111,10 @@ public:
     // Super Scope: aim point in libretro pointer units (-0x7FFF..0x7FFF across the picture),
     // whether the screen is touched (= trigger), and extra buttons (1 cursor, 2 turbo, 4 pause).
     void setPointer(int x, int y, bool down, uint32_t scopeButtons);
+    // Light gun aimed outside the picture (games read that as "reload" or a miss).
+    void setPointerOffscreen(bool off) { pointerOffscreen_.store(off); }
+    // Which core library is open (empty if none).
+    const std::string& corePath() const { return corePath_; }
     // Mouse: movement since the last frame is added up here; buttons 1 left, 2 right.
     void addMouseMotion(int dx, int dy) { mouseDx_.fetch_add(dx); mouseDy_.fetch_add(dy); }
     void setMouseButtons(uint32_t buttons) { mouseButtons_.store(buttons); }
@@ -119,6 +123,10 @@ public:
         return onInputState(port, device, index, id);
     }
     void setAudioMuted(bool muted) { audioMuted_.store(muted); }
+    // LCD ghosting: 0 = off, else how much of the previous frame stays visible (percent).
+    void setFrameBlend(int percentBefore) { frameBlend_.store(percentBefore < 0 ? 0 : percentBefore > 80 ? 80 : percentBefore); }
+    // Pure helper (unit-tested): now = now*(100-p)% + before*p%, per RGB565 channel.
+    static void blendFrames(uint16_t* now, const uint16_t* before, size_t count, int percentBefore);
     // Hide the 8-pixel column at the left edge that many Mega Drive games leave blank.
     void setCropLeft(bool on) { cropLeft_.store(on, std::memory_order_relaxed); }
     // Run-ahead (1 frame, done by the frontend since ClownMDEmu has no such option): each
@@ -155,12 +163,14 @@ private:
     const char* variableValue(const char* key);
 
     CoreApi api_;
+    std::string corePath_;
     std::string systemDir_ = ".";
     std::string saveDir_ = ".";
     retro_pixel_format pixelFormat_ = RETRO_PIXEL_FORMAT_0RGB1555;
     retro_system_av_info avInfo_{};
     bool gameLoaded_ = false;
     std::string romPath_;
+    std::vector<uint8_t> romData_;   // the game's bytes, for cores that don't read files themselves
 
     // Save guard state (emulation thread only).
     bool guardActive_ = false;
@@ -198,12 +208,16 @@ private:
     std::atomic<bool> portDevicesPending_{false};
     std::atomic<int> pointerX_{0}, pointerY_{0};
     std::atomic<bool> pointerDown_{false};
+    std::atomic<bool> pointerOffscreen_{false};
     std::atomic<uint32_t> scopeButtons_{0};
     std::atomic<int> mouseDx_{0}, mouseDy_{0};
     std::atomic<uint32_t> mouseButtons_{0};
     void applyPortDevices();
     std::atomic<bool> audioMuted_{false};
     std::atomic<bool> cropLeft_{false};
+    std::atomic<int> frameBlend_{0};
+    std::vector<uint16_t> ghost_;   // emulation thread only: the last blended picture
+    int ghostWidth_ = 0, ghostHeight_ = 0;
     std::atomic<bool> runAhead_{false};
     bool hideVideo_ = false;   // emulation thread only (run-ahead's hidden passes)
     bool hideAudio_ = false;

@@ -1,0 +1,144 @@
+MEGA DEN 1.1.0 (versionCode 4) – EVERYTHING TO PASTE IN PLAY CONSOLE
+Upload: release\Mega Den 1.1.0.aab (signed with segaden.jks, SHA1 A2:3C:02:5B...).
+Order: 1) deploy the queued quillandcell.com update (privacy page)  2) Data safety
+3) store listing (English + translations)  4) upload the AAB with the release notes.
+
+==================================================================
+1. RELEASE NOTES (Production > Create new release > Release notes, paste all of it)
+==================================================================
+<en-US>
+New: grid and list library views, search, sorting (including Most played) and automatic cover art. Covers are optional: only game names are sent, to fetch pictures, and you can turn it off in Cover art settings.
+</en-US>
+<es-ES>
+Novedades: biblioteca en cuadrícula o lista, búsqueda, orden (incluido Más jugados) y portadas automáticas. Las portadas son opcionales: solo se envía el nombre del juego para obtener la imagen y puedes desactivarlo en los ajustes de portadas.
+</es-ES>
+<es-419>
+Novedades: biblioteca en cuadrícula o lista, búsqueda, orden (incluido Más jugados) y portadas automáticas. Las portadas son opcionales: solo se envía el nombre del juego para obtener la imagen y puedes desactivarlo en la configuración de portadas.
+</es-419>
+<es-US>
+Novedades: biblioteca en cuadrícula o lista, búsqueda, orden (incluido Más jugados) y portadas automáticas. Las portadas son opcionales: solo se envía el nombre del juego para obtener la imagen y puedes desactivarlo en la configuración de portadas.
+</es-US>
+<pt-BR>
+Novidades: biblioteca em grade ou lista, busca, ordenação (incluindo Mais jogados) e capas automáticas. As capas são opcionais: só o nome do jogo é enviado para buscar a imagem, e você pode desativar nas configurações de capas.
+</pt-BR>
+<fr-FR>
+Nouveau : bibliothèque en grille ou en liste, recherche, tri (dont « Les plus joués ») et jaquettes automatiques. Les jaquettes sont facultatives : seul le nom du jeu est envoyé pour récupérer l'image, désactivable dans les réglages des jaquettes.
+</fr-FR>
+<de-DE>
+Neu: Bibliothek als Raster oder Liste, Suche, Sortierung (auch „Meistgespielt“) und automatische Cover. Cover sind optional: Nur der Spielname wird gesendet, um das Bild zu laden, und du kannst es in den Cover-Einstellungen abschalten.
+</de-DE>
+<it-IT>
+Novità: libreria a griglia o a elenco, ricerca, ordinamento (anche Più giocati) e copertine automatiche. Le copertine sono facoltative: viene inviato solo il nome del gioco per scaricare l'immagine, e puoi disattivarle nelle impostazioni delle copertine.
+</it-IT>
+<ja-JP>
+新機能：グリッド／リスト表示、検索、並べ替え（プレイ時間順を含む）、カバーアートの自動取得。カバーは任意で、画像の取得にはゲーム名だけが送信されます。カバーアートの設定でオフにできます。
+</ja-JP>
+<ko-KR>
+새 기능: 격자/목록 보기, 검색, 정렬(가장 많이 플레이 포함), 자동 커버 아트. 커버는 선택 사항이며 이미지를 가져오기 위해 게임 이름만 전송됩니다. 커버 아트 설정에서 끌 수 있습니다.
+</ko-KR>
+<id>
+Baru: tampilan pustaka kisi dan daftar, pencarian, pengurutan (termasuk Paling sering dimainkan) dan sampul otomatis. Sampul bersifat opsional: hanya nama game yang dikirim untuk mengambil gambar, dan bisa dimatikan di setelan sampul.
+</id>
+<tr-TR>
+Yeni: ızgara ve liste kitaplık görünümü, arama, sıralama (En çok oynananlar dahil) ve otomatik kapak görselleri. Kapaklar isteğe bağlıdır: görseli almak için yalnızca oyun adı gönderilir ve kapak ayarlarından kapatılabilir.
+</tr-TR>
+<pl-PL>
+Nowość: biblioteka w widoku siatki i listy, wyszukiwanie, sortowanie (także Najczęściej grane) i automatyczne okładki. Okładki są opcjonalne: wysyłana jest tylko nazwa gry, by pobrać obraz, a funkcję można wyłączyć w ustawieniach okładek.
+</pl-PL>
+
+==================================================================
+2. ENGLISH STORE LISTING (Grow users > Store presence > Main store listing)
+==================================================================
+App name: unchanged (Mega Den: Genesis Emulator)
+Short description: unchanged (it has no internet claim and no price/promotion words)
+Full description: replace it with this:
+
+Mega Den plays your own Genesis / Mega Drive (16-bit) game files, powered by the open-source ClownMDEmu engine, with the comfort features modern players expect.
+
+<b>A library that looks the part.</b> Show your games as a grid of covers or as a list, search them, and sort them A–Z, by recently played, most played or recently added. Covers come from pictures in your game folders, pictures you pick yourself, or an optional download; every game without one gets a tidy title tile.
+
+<b>Made for the 16-bit era's 3- and 6-button pads.</b> The touch pad has the classic rising row of A B C, plus X Y Z and Mode when a game uses the 6-button pad (picked automatically from the game file, or set per game). Roll your thumb from B to B+C without lifting; A and C never get hit by accident. Drag every control where you want it, change size and see-through, turn on haptics and diagonal assist, or turbo any button.
+
+<b>Controllers and friends.</b> Bluetooth and USB controllers are detected, with sensible layouts for Xbox, PlayStation and 8BitDo pads and full remapping. Two players, or up to four with the Team Player or 4 Way Play multitap. Quick save / load and rewind on controller buttons.
+
+<b>CD games too, no BIOS hunting.</b> Plays games for the console's CD add-on (.cue + .bin, .iso or .chd) with the engine's own open-source boot program, so you don't need a console BIOS file.
+
+<b>Every region.</b> Auto-detects the region from the game (60 Hz whenever possible), or force USA, Europe (50 Hz) or Japan per game.
+
+<b>Your files, as they are.</b> Plays .md, .gen, .bin and .smd game files (copier dumps are converted automatically), also inside .zip or .7z archives. Cheat files from RetroArch (.cht) and the classic PC emulators (.pat) import in one tap; Game Genie and Pro Action Replay codes are checked as you type.
+
+<b>Translations and ROM hacks.</b> Add a .ips, .bps or .ups patch to any game; it's applied as the game starts and your original file is never changed.
+
+<b>Saves you can trust.</b> In-game saves reach your phone's storage within seconds, written safely so a dead battery can't corrupt them, and are never overwritten by rewinds or save states. Auto-save keeps your exact spot whenever you leave. Battery saves move to and from PC emulators, and a sync folder (Syncthing, FolderSync or your cloud-drive app) keeps them in step between devices.
+
+<b>Everything included, one price.</b> No in-app purchases, no subscription. Rewind, 2×/4× fast-forward, CRT and LCD shaders, 4:3 / square-pixel / stretch with integer scaling, picture size and position for clip-on controllers and foldables, an experimental widescreen mode, unlimited save states with thumbnails, game volume and a Bluetooth-headphones mode.
+
+<b>Optional cover art download; no ads, no tracking, no accounts.</b> With cover art on, only a game's name is sent (to GitHub's servers) to fetch its picture from the libretro-thumbnails collection, and you can turn it off at any time. Nothing else leaves your phone.
+
+Mega Den comes with <b>no games and no box art</b>. Play only game files you own and made yourself from your own cartridges. You choose a folder with Android's file picker, so no storage permission is needed.
+
+Free software: the app is AGPLv3. Full source code: github.com/quillandcell-commits/mega-den
+
+<b>Part of the Den family</b> of emulators from Quill and Cell: bring your own games.
+
+Mega Den is not affiliated with, endorsed by, or sponsored by Sega. Genesis and Mega Drive are trademarks of their respective owners.
+
+==================================================================
+3. TRANSLATIONS (13 languages incl. English; the 12 others are in megaden_translations.txt)
+==================================================================
+Reminder: the English full description changed, so every translation must change too.
+For each language in Main store listing > Manage translations, paste the matching
+"Full description" block from store\megaden_translations.txt (names and short
+descriptions are unchanged, but are included in the file for checking).
+All "no internet permission" claims are gone in every language.
+
+==================================================================
+4. DATA SAFETY (Policy and programs > App content > Data safety)
+==================================================================
+MEGA DEN – Play Console Data safety answers (version 1.1.0 and later)
+(Policy and programs > App content > Data safety > Manage)
+
+Why this changes: version 1.1.0 can download cover art. To do that, the phone sends a game's
+name (inside an image URL) to GitHub's servers. Google counts anything sent off the device as
+"collected", even when it goes to a third party and never to us, so the form no longer says
+"No data collected". Nothing reaches us, and the feature is optional. This is the same answer
+DS Den uses for its 1.1.0 cover art.
+
+DATA COLLECTION AND SECURITY
+1. Does your app collect or share any of the required user data types?          YES   (was: No)
+2. Is all of the user data collected by your app encrypted in transit?          YES   (HTTPS only)
+3. Do you provide a way for users to request that their data is deleted?        NO
+   (We never receive or store it. In the app, "Clear cover cache" deletes downloaded covers,
+   and turning off "Download cover art" stops all requests.)
+
+DATA TYPES – tick only this one:
+   Files and docs  ->  "Files and docs"   (Google: your files or information about them,
+                                          such as file names)
+   Everything else: not collected (no location, personal info, financial info, health,
+   messages, photos/videos, audio, contacts, calendar, app activity, web browsing,
+   app info/performance, or device/other IDs).
+
+FILES AND DOCS – the questions Play asks:
+   Is this data collected, shared, or both?     Collected   (not "Shared": it goes only to the
+                                                image host, to fetch the picture the user asked
+                                                for, and to no one else)
+   Is this data processed ephemerally?          Yes   (sent in a single request; we keep nothing)
+   Is this data required, or can users choose?  Users can choose whether this data is
+                                                collected (Optional)
+   Why is this data collected?                  App functionality   (only this box)
+
+WHAT THE STORE PAGE WILL THEN SHOW
+   Data collected: Files and docs (optional)
+   Data shared: No data shared with third parties
+   Data is encrypted in transit
+
+WHAT DOESN'T CHANGE
+   Ads: No. App access / sign-in: no restrictions. Target audience, content rating: unchanged.
+   Privacy policy URL: https://quillandcell.com/mega-den/privacy/  (deploy the queued site
+   update first, so the page describes cover downloads before 1.1.0 goes live).
+
+A note on judgment calls: Google's form has no type that fits "a game title in an image
+request" exactly. "Files and docs" (information about the user's files, such as file names)
+is the closest honest match, and declaring it is the cautious choice. Den64's 1.1.0 notes kept
+"No data collected" for the same feature; the two apps should end up with the same answer,
+and this one is the safer of the two.

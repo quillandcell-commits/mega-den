@@ -48,6 +48,8 @@ fun LayoutEditor(
     onCancel: () -> Unit,
     theme: TouchTheme = TouchTheme.LAVENDER,
     sixButton: Boolean = false,
+    eightBit: Boolean = false,
+    startLabel: String = "START",
 ) {
     var layout by remember(initial) { mutableStateOf(initial) }
     var dragging by remember { mutableStateOf<ControlId?>(null) }
@@ -77,7 +79,7 @@ fun LayoutEditor(
                     )
                 },
         ) {
-            drawControls(geometry, measurer, layout.opacity, TouchState(), fastForwardOn = false, rewinding = false, editing = true, theme = theme, sixButton = sixButton)
+            drawControls(geometry, measurer, layout.opacity, TouchState(), fastForwardOn = false, rewinding = false, editing = true, theme = theme, sixButton = sixButton, eightBit = eightBit, startLabel = startLabel)
         }
 
         Card(Modifier.align(Alignment.TopCenter).widthIn(max = 360.dp).padding(16.dp)) {

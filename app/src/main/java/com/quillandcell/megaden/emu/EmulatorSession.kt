@@ -11,6 +11,7 @@ import com.quillandcell.megaden.saves.SaveSync
 import com.quillandcell.megaden.saves.SaveStateStore
 import com.quillandcell.megaden.rom.ImportedRom
 import com.quillandcell.megaden.rom.MdHeader
+import com.quillandcell.megaden.rom.GameSystem
 import com.quillandcell.megaden.settings.AppPreferences
 import com.quillandcell.megaden.settings.DisplaySettings
 import com.quillandcell.megaden.settings.Entitlements
@@ -71,7 +72,11 @@ sealed interface EmulatorState {
         val sixButton: Boolean = false,
         /** The console region actually running (Auto resolved from the header). */
         val region: com.quillandcell.megaden.rom.MdHeader.Region = com.quillandcell.megaden.rom.MdHeader.Region.USA,
+        /** Which console this game is for (decides the core, the pad and the menus). */
+        val system: GameSystem = GameSystem.MEGA_DRIVE,
     ) : EmulatorState {
+        /** Master System Light Phaser plugged in: tapping the picture shoots. */
+        val lightPhaser get() = system == GameSystem.MASTER_SYSTEM && ports.lightPhaser
         val paused get() = pauseReasons.isNotEmpty()
         val display get() = settings.display
     }
@@ -117,7 +122,11 @@ class EmulatorSession(
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
-    private var coreReady = false
+    /** Which core library is open (null = none yet). The 16-bit and 8-bit cores swap between games. */
+    private var openCore: String? = null
+    private val coreReady get() = openCore != null
+    /** System of the game loaded now (or last). */
+    private var currentSystem = GameSystem.MEGA_DRIVE
     @Volatile private var gameLoaded = false
 
     private var currentGameId: Long? = null
@@ -175,14 +184,17 @@ class EmulatorSession(
             _state.value = EmulatorState.Failed(e.message ?: "Couldn't open $title")
             return@withContext
         }
-        if (!coreReady) {
-            NativeBridge.nativeInit(NativeBridge.CORE_LIBRARY, systemDir.absolutePath, saveDir.absolutePath)?.let {
+        val system = rom.system
+        if (openCore != system.coreLibrary) {
+            openCore = null
+            NativeBridge.nativeInit(system.coreLibrary, systemDir.absolutePath, saveDir.absolutePath)?.let {
                 _state.value = EmulatorState.Failed("Couldn't start the emulator core: $it")
                 return@withContext
             }
-            coreReady = true
+            openCore = system.coreLibrary
         }
-        val settings = settingsRepo.forGame(gameId)
+        currentSystem = system
+        val settings = settingsRepo.forGame(gameId, system)
         val prefs = settingsRepo.global.app
         // A newer copy of the battery save in the sync folder (from a PC, say) wins.
         if (saveName != null && saveSync?.pull(saveName) == true) _messages.tryEmit("Using the newer save from your sync folder")
@@ -205,7 +217,7 @@ class EmulatorSession(
         NativeBridge.nativeSetRewindEnabled(prefs.rewindEnabled && entitlements.has(ProFeature.REWIND))
         NativeBridge.nativeSetRewinding(false)
         NativeBridge.nativeSetSpeed(1)
-        NativeBridge.nativeSetTurbo(prefs.turboButtons)
+        NativeBridge.nativeSetTurbo(turboFor(prefs.turboButtons))
         applyPicture(prefs)
         applyAudio(prefs)
         currentSaveName = saveName
@@ -236,8 +248,9 @@ class EmulatorSession(
             canFastForward = entitlements.has(ProFeature.FAST_FORWARD),
             canUseShaderPack = entitlements.has(ProFeature.SHADER_PACK),
             ports = ports,
-            sixButton = ports.sixButton(rom.header),
+            sixButton = !system.eightBit && ports.sixButton(rom.header),
             region = ports.region.resolve(rom.header),
+            system = system,
         )
         if (startReasons.isNotEmpty()) applyPausedLocked(true)
     }
@@ -404,7 +417,7 @@ class EmulatorSession(
         if (!gameLoaded) return
         val codes = if (gameId != null && entitlements.has(ProFeature.CHEATS)) {
             cheats.enabledForGame(gameId).flatMap { cheat ->
-                (CheatCodes.parse(cheat.code) as? CheatCodes.Result.Valid)?.codes ?: emptyList()
+                (CheatCodes.parse(cheat.code, currentSystem.eightBit) as? CheatCodes.Result.Valid)?.codes ?: emptyList()
             }
         } else {
             emptyList()
@@ -429,14 +442,14 @@ class EmulatorSession(
             applyCoreOptions(display)
         }
         applyDisplay(display)
-        settingsRepo.save(r.gameId, settings)
+        settingsRepo.save(r.gameId, settings, r.system)
         _state.update { if (it is EmulatorState.Running) it.copy(settings = settings) else it }
     }
 
     suspend fun updateLayouts(layouts: LayoutPair) = withContext(nativeLane) {
         val r = running ?: return@withContext
         val settings = r.settings.copy(layouts = layouts)
-        settingsRepo.save(r.gameId, settings)
+        settingsRepo.save(r.gameId, settings, r.system)
         _state.update { if (it is EmulatorState.Running) it.copy(settings = settings) else it }
     }
 
@@ -444,7 +457,7 @@ class EmulatorSession(
     suspend fun setPerGameSettings(enabled: Boolean) = withContext(nativeLane) {
         val r = running ?: return@withContext
         val gameId = r.gameId ?: return@withContext
-        val settings = settingsRepo.setPerGame(gameId, enabled, r.settings)
+        val settings = settingsRepo.setPerGame(gameId, enabled, r.settings, r.system)
         if (settings.display.cropOverscan != r.display.cropOverscan || settings.display.runAhead != r.display.runAhead) {
             applyCoreOptions(settings.display)
         }
@@ -458,11 +471,12 @@ class EmulatorSession(
         settingsRepo.global.app = prefs
         if (gameLoaded) {
             NativeBridge.nativeSetRewindEnabled(prefs.rewindEnabled && entitlements.has(ProFeature.REWIND))
-            NativeBridge.nativeSetTurbo(prefs.turboButtons)
+            NativeBridge.nativeSetTurbo(turboFor(prefs.turboButtons))
         }
         applyPicture(prefs)
         applyAudio(prefs)
         applyAudioOptions(prefs)
+        running?.let { applyDisplay(it.display) }   // Game Gear LCD ghosting
         _state.update { if (it is EmulatorState.Running) it.copy(prefs = prefs) else it }
     }
 
@@ -486,7 +500,9 @@ class EmulatorSession(
 
     private fun applyDisplay(d: DisplaySettings) {
         NativeBridge.nativeSetAspectMode(d.aspect.nativeValue)
-        NativeBridge.nativeSetCropLeft(d.cropOverscan)
+        // SG-1000 games draw into the leftmost column (only the Mega Drive and Master System blank it).
+        NativeBridge.nativeSetCropLeft(d.cropOverscan && currentSystem != GameSystem.SG_1000 && currentSystem != GameSystem.GAME_GEAR)
+        NativeBridge.nativeSetFrameBlend(if (currentSystem == GameSystem.GAME_GEAR && settingsRepo.global.app.lcdGhosting) LCD_GHOSTING_PERCENT else 0)
         NativeBridge.nativeSetIntegerScale(d.integerScale)
         val shader = if (d.shader in PRO_SHADERS && !entitlements.has(ProFeature.SHADER_PACK)) ShaderMode.SHARP_BILINEAR else d.shader
         NativeBridge.nativeSetShader(shader.nativeValue)
@@ -581,6 +597,9 @@ class EmulatorSession(
         if (gamepadMasks.getAndSet(player, mask) != mask) pushInput()
     }
 
+    /** Turbo buttons are chosen as Mega Drive buttons; the 8-bit pad has 1 and 2. */
+    private fun turboFor(mask: Int): Int = if (currentSystem.eightBit) com.quillandcell.megaden.input.EightBitPad.translate(mask) else mask
+
     private fun clearInput() {
         touchMask.set(0)
         tiltMask.set(0)
@@ -590,8 +609,10 @@ class EmulatorSession(
 
     private fun pushInput() {
         if (!coreReady) return
-        NativeBridge.nativeSetButtons(0, touchMask.get() or tiltMask.get() or gamepadMasks.get(0))
-        for (i in 1 until MAX_PLAYERS) NativeBridge.nativeSetButtons(i, gamepadMasks.get(i))
+        val eight = currentSystem.eightBit
+        fun pad(mask: Int) = if (eight) com.quillandcell.megaden.input.EightBitPad.translate(mask) else mask
+        NativeBridge.nativeSetButtons(0, pad(touchMask.get() or tiltMask.get() or gamepadMasks.get(0)))
+        for (i in 1 until MAX_PLAYERS) NativeBridge.nativeSetButtons(i, pad(gamepadMasks.get(i)))
     }
 
     // ------------------------------------------------------------------ ports -------------
@@ -609,12 +630,20 @@ class EmulatorSession(
         val newRegion = devices.region.resolve(currentHeader)
         applyPorts(devices)
         clearInput()
-        if (newRegion != r.region && gameLoaded) {
+        if (r.system.eightBit) {
+            if (EightBitOptions.needsRestart(r.ports, devices) && gameLoaded) {
+                NativeBridge.nativeReset()
+                _messages.tryEmit(
+                    if (r.ports.fmOff != devices.fmOff) "FM sound unit ${if (devices.fmOff) "unplugged" else "plugged in"}: the game restarted"
+                    else "Region set to ${devices.region.label}: the game restarted",
+                )
+            }
+        } else if (newRegion != r.region && gameLoaded) {
             NativeBridge.nativeReset()
             _messages.tryEmit("Region set to ${newRegion.label}: the game restarted")
         }
         _state.update {
-            if (it is EmulatorState.Running) it.copy(ports = devices, sixButton = devices.sixButton(currentHeader), region = newRegion) else it
+            if (it is EmulatorState.Running) it.copy(ports = devices, sixButton = !it.system.eightBit && devices.sixButton(currentHeader), region = newRegion) else it
         }
     }
 
@@ -622,6 +651,17 @@ class EmulatorSession(
     private var currentHeader: com.quillandcell.megaden.rom.MdHeader? = null
 
     private fun applyPorts(p: PortDevices) {
+        if (currentSystem.eightBit) {
+            val bios = systemDir.list()?.toSet() ?: emptySet()
+            EightBitOptions.options(currentSystem, p, settingsRepo.global.app.useBios, bios)
+                .forEach { (k, v) -> NativeBridge.nativeSetOption(k, v) }
+            NativeBridge.nativeSetPortDevice(0, EightBitOptions.portDevice(currentSystem, p))
+            NativeBridge.nativeSetPortDevice(1, EightBitOptions.DEVICE_PAD)
+            return
+        }
+        // The Mega Drive core reads its pad type from options; port devices stay plain pads.
+        NativeBridge.nativeSetPortDevice(0, EightBitOptions.DEVICE_PAD)
+        NativeBridge.nativeSetPortDevice(1, EightBitOptions.DEVICE_PAD)
         val region = p.region.resolve(currentHeader)
         NativeBridge.nativeSetOption("clownmdemu_tv_standard", if (region.pal) "pal" else "ntsc")
         NativeBridge.nativeSetOption("clownmdemu_overseas_region", if (region == com.quillandcell.megaden.rom.MdHeader.Region.JAPAN) "japan" else "elsewhere")
@@ -685,5 +725,7 @@ class EmulatorSession(
         val PRO_SHADERS = setOf(ShaderMode.CRT_SCANLINES, ShaderMode.LCD_GRID)
         /** Player 1 + players 2-5 on a multitap. */
         const val MAX_PLAYERS = 5
+        /** Game Gear LCD ghosting strength: how much of the last frame stays visible. */
+        const val LCD_GHOSTING_PERCENT = 40
     }
 }

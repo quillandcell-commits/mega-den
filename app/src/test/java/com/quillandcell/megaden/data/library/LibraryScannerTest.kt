@@ -326,4 +326,27 @@ class LibraryScannerTest {
         assertEquals(3, result.otherConsoles["com.quillandcell.discden"])
         assertTrue("track .bin files never become games", store.games.values.none { it.fileName.endsWith(".bin") })
     }
+
+    @Test
+    fun eightBitGamesJoinTheLibraryWithTheirSystem() {
+        val dir = File("src/test/resources/homebrew8")
+        tree.put("8bit/Lantern Hop (World).sms", File(dir, "lantern_hop.sms").readBytes())
+        tree.put("8bit/Pocket Lantern.gg", File(dir, "pocket_lantern.gg").readBytes())
+        tree.put("8bit/Brick Garden.sc", File(dir, "brick_garden.sc").readBytes())
+        tree.put("8bit/Target Den.bin", File(dir, "target_den.sms").readBytes())
+        tree.put("8bit/zipped.zip", zipOf("Brick Garden (SG).sg", File(dir, "brick_garden.sg").readBytes()))
+        tree.put("8bit/not a game.bin", ByteArray(0x8000))
+        val result = scanner.scanFolder(1, tree)
+        assertEquals(5, result.added)
+        assertEquals(1, result.notGames)
+        assertEquals("MASTER_SYSTEM", store.byName("Lantern Hop (World).sms").mapMode)
+        assertEquals("GAME_GEAR", store.byName("Pocket Lantern.gg").mapMode)
+        assertEquals("SG_1000", store.byName("Brick Garden.sc").mapMode)
+        assertEquals("MASTER_SYSTEM", store.byName("Target Den.bin").mapMode)
+        assertEquals("SG_1000", store.byName("zipped.zip").mapMode)
+        assertEquals("Lantern Hop", store.byName("Lantern Hop (World).sms").displayTitle)
+        assertEquals("WORLD", store.byName("Lantern Hop (World).sms").region)
+        // Same game under two names shares one save; different games never collide.
+        assertTrue(store.games.values.map { it.saveName }.toSet().size == 5)
+    }
 }

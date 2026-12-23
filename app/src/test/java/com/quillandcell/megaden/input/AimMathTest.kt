@@ -32,4 +32,13 @@ class AimMathTest {
         assertEquals(256 to -128, MouseTracker(256f).move(1000f, -500f, 1000f))
         assertEquals(0 to 0, MouseTracker().move(10f, 10f, 0f))
     }
+
+    @Test
+    fun lightPhaserAimCoversTheCorePicture() {
+        assertEquals(-0x7FFF to -0x7FFF, AimMath.phaserPoint(0f, 0f, cropLeft = false))
+        assertEquals(0x7FFF to 0x7FFF, AimMath.phaserPoint(1f, 1f, cropLeft = false))
+        // Left column hidden: the left edge of what's shown is pixel 8 of 256.
+        val x = AimMath.phaserPoint(0f, 0.5f, cropLeft = true).first
+        assertEquals((8f / 256f * 0xFFFE - 0x7FFF).toInt().toFloat(), x.toFloat(), 2f)
+    }
 }

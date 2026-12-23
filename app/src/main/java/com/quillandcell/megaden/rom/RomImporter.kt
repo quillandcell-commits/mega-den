@@ -10,13 +10,19 @@ import java.io.File
 import java.io.IOException
 
 /** A game copied to app storage, ready for the core (which needs a real file path). */
-data class ImportedRom(val file: File, val displayName: String, val header: MdHeader?)
+data class ImportedRom(
+    val file: File,
+    val displayName: String,
+    val header: MdHeader?,
+    val system: GameSystem = if (header?.isDisc == true) GameSystem.MEGA_CD else GameSystem.MEGA_DRIVE,
+)
 
 /**
  * Prepares the single "active" ROM copy the core runs from.
  *
  * The core needs a real file path, so the game the user picked (a SAF document, maybe inside a
- * .zip / .7z, maybe a .smd that gets converted) is copied to `cache/run/<saveName>.md`. Only ONE copy ever exists: the folder is
+ * .zip / .7z, maybe a .smd that gets converted) is copied to `cache/run/<saveName>.md` (.sms,
+ * .gg or .sg for the 8-bit systems). Only ONE copy ever exists: the folder is
  * emptied before each launch and at app start, so it never grows. The file name is the game's
  * stable save name, which is what makes its battery save `files/saves/<saveName>.srm`.
  */
@@ -97,7 +103,7 @@ class RomImporter(private val context: Context) {
                     while (n < buf.size) { val r = input.read(buf, n, buf.size - n); if (r < 0) break; n += r }
                     buf.copyOf(n)
                 } ?: ByteArray(0)
-                ImportedRom(main, title, MegaCd.header(probe, size))
+                ImportedRom(main, title, MegaCd.header(probe, size), GameSystem.MEGA_CD)
             }
         }
 
@@ -126,8 +132,9 @@ class RomImporter(private val context: Context) {
 
     private fun writeRunCopy(payload: RomPayload, saveName: String, title: String): ImportedRom = synchronized(lock) {
         runDir.listFiles()?.forEach { it.deleteRecursively() }
-        val out = File(runDir, "$saveName.md")
+        // The extension tells Gearsystem which 8-bit system it is (.sms / .gg / .sg).
+        val out = File(runDir, "$saveName.${payload.system.runExtension}")
         out.writeBytes(payload.bytes)
-        ImportedRom(out, title, payload.header)
+        ImportedRom(out, title, payload.header, payload.system)
     }
 }

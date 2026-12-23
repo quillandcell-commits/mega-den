@@ -8,6 +8,7 @@ import com.quillandcell.megaden.emu.AspectMode
 import com.quillandcell.megaden.emu.ShaderMode
 import com.quillandcell.megaden.input.LayoutPair
 import com.quillandcell.megaden.input.PortDevices
+import com.quillandcell.megaden.rom.GameSystem
 
 /**
  * Picture / emulation settings that can be set globally or per game.
@@ -54,6 +55,10 @@ data class AppPreferences(
     val volume: Int = 100,
     /** Extra audio buffering for Bluetooth headphones (a little more delay, no crackle). */
     val bluetoothAudio: Boolean = false,
+    /** Game Gear: LCD ghosting (the slow screen's faint trail; some games use it for see-through effects). */
+    val lcdGhosting: Boolean = false,
+    /** Boot 8-bit games through the console BIOS the player added (Master System / Game Gear), if any. */
+    val useBios: Boolean = true,
 ) {
     fun picture(landscape: Boolean): PicturePlacement = if (landscape) pictureLandscape else picturePortrait
     fun withPicture(landscape: Boolean, p: PicturePlacement): AppPreferences =
@@ -72,21 +77,33 @@ data class GameSettings(
 class GlobalSettings(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
+    /** Mega Drive / Mega CD picture settings (the 8-bit systems have their own: [displayFor]). */
     var display: DisplaySettings
-        get() = DisplaySettings(
-            aspect = enumOf(prefs.getString("aspect", null), AspectMode.CRT_4_3),
-            integerScale = prefs.getBoolean("integer_scale", false),
-            shader = enumOf(prefs.getString("shader", null), ShaderMode.SHARP_BILINEAR),
-            cropOverscan = prefs.getBoolean("crop_overscan", false),
-            runAhead = prefs.getBoolean("run_ahead", false),
+        get() = displayFor(GameSystem.MEGA_DRIVE)
+        set(v) = setDisplayFor(GameSystem.MEGA_DRIVE, v)
+
+    /** Picture settings per system family (Mega Drive, Master System + SG-1000, Game Gear). */
+    fun displayFor(system: GameSystem): DisplaySettings {
+        val k = system.settingsKey
+        return DisplaySettings(
+            aspect = enumOf(prefs.getString("aspect$k", null), AspectMode.CRT_4_3),
+            integerScale = prefs.getBoolean("integer_scale$k", false),
+            shader = enumOf(prefs.getString("shader$k", null), if (system == GameSystem.GAME_GEAR) ShaderMode.PIXEL else ShaderMode.SHARP_BILINEAR),
+            cropOverscan = prefs.getBoolean("crop_overscan$k", false),
+            runAhead = prefs.getBoolean("run_ahead$k", false),
         )
-        set(v) = prefs.edit {
-            putString("aspect", v.aspect.name)
-            putBoolean("integer_scale", v.integerScale)
-            putString("shader", v.shader.name)
-            putBoolean("crop_overscan", v.cropOverscan)
-            putBoolean("run_ahead", v.runAhead)
+    }
+
+    fun setDisplayFor(system: GameSystem, v: DisplaySettings) {
+        val k = system.settingsKey
+        prefs.edit {
+            putString("aspect$k", v.aspect.name)
+            putBoolean("integer_scale$k", v.integerScale)
+            putString("shader$k", v.shader.name)
+            putBoolean("crop_overscan$k", v.cropOverscan)
+            putBoolean("run_ahead$k", v.runAhead)
         }
+    }
 
     var app: AppPreferences
         get() = AppPreferences(
@@ -107,6 +124,8 @@ class GlobalSettings(context: Context) {
             consoleSoundFilter = prefs.getBoolean("console_sound_filter", true),
             widescreenTiles = prefs.getInt("widescreen_tiles", 0).coerceIn(0, 12),
             tiltDpad = prefs.getBoolean("tilt_dpad", false),
+            lcdGhosting = prefs.getBoolean("lcd_ghosting", false),
+            useBios = prefs.getBoolean("use_bios", true),
         )
         set(v) = prefs.edit {
             putBoolean("rewind", v.rewindEnabled)
@@ -126,6 +145,8 @@ class GlobalSettings(context: Context) {
             putBoolean("console_sound_filter", v.consoleSoundFilter)
             putInt("widescreen_tiles", v.widescreenTiles)
             putBoolean("tilt_dpad", v.tiltDpad)
+            putBoolean("lcd_ghosting", v.lcdGhosting)
+            putBoolean("use_bios", v.useBios)
         }
 
     /** Library: "GRID" (cover tiles) or "LIST". */
@@ -164,8 +185,17 @@ class GlobalSettings(context: Context) {
         set(v) = prefs.edit { putStringSet("family_dismissed", v) }
 
     var layouts: LayoutPair
-        get() = LayoutPair.decode(prefs.getString("touch_layout", null))
-        set(v) = prefs.edit { putString("touch_layout", v.encode()) }
+        get() = layoutsFor(GameSystem.MEGA_DRIVE)
+        set(v) = setLayoutsFor(GameSystem.MEGA_DRIVE, v)
+
+    /** Touch layouts per system family: the 8-bit pads have 2 buttons, so their own positions. */
+    fun layoutsFor(system: GameSystem): LayoutPair = LayoutPair.decode(prefs.getString("touch_layout${system.settingsKey}", null))
+    fun setLayoutsFor(system: GameSystem, v: LayoutPair) = prefs.edit { putString("touch_layout${system.settingsKey}", v.encode()) }
+
+    /** Library: which system's games are shown (GameSystem name), or "ALL". */
+    var librarySystem: String
+        get() = prefs.getString("library_system", "ALL") ?: "ALL"
+        set(v) = prefs.edit { putString("library_system", v) }
 
     /** Per-controller button mappings, keyed by InputDevice.descriptor. */
     fun controllerMapping(descriptor: String): String? = prefs.getString("pad_$descriptor", null)
@@ -189,10 +219,11 @@ class GlobalSettings(context: Context) {
 /** Resolves and stores settings: per-game override when present, otherwise global. */
 class SettingsRepository(val global: GlobalSettings, private val gameSettings: GameSettingsDao) {
 
-    suspend fun forGame(gameId: Long?): GameSettings {
-        val global = global.display
+    suspend fun forGame(gameId: Long?, system: GameSystem = GameSystem.MEGA_DRIVE): GameSettings {
+        val global = global.displayFor(system)
+        val globalLayouts = this.global.layoutsFor(system)
         val row = gameId?.let { gameSettings.get(it) }
-        if (row == null) return GameSettings(global, this.global.layouts, perGame = false)
+        if (row == null) return GameSettings(global, globalLayouts, perGame = false)
         return GameSettings(
             display = DisplaySettings(
                 aspect = row.aspectMode?.let { n -> AspectMode.entries.firstOrNull { it.name == n } } ?: global.aspect,
@@ -201,30 +232,30 @@ class SettingsRepository(val global: GlobalSettings, private val gameSettings: G
                 cropOverscan = row.cropOverscan ?: global.cropOverscan,
                 runAhead = row.runAhead ?: global.runAhead,
             ),
-            layouts = row.controllerLayout?.let { LayoutPair.decode(it) } ?: this.global.layouts,
+            layouts = row.controllerLayout?.let { LayoutPair.decode(it) } ?: globalLayouts,
             perGame = true,
         )
     }
 
-    /** Saves to the game's own settings if it has them, otherwise to the global defaults. */
-    suspend fun save(gameId: Long?, settings: GameSettings) {
+    /** Saves to the game's own settings if it has them, otherwise to its system's defaults. */
+    suspend fun save(gameId: Long?, settings: GameSettings, system: GameSystem = GameSystem.MEGA_DRIVE) {
         if (gameId != null && settings.perGame) {
             gameSettings.upsert(settings.toEntity(gameId))
         } else {
-            global.display = settings.display
-            global.layouts = settings.layouts
+            global.setDisplayFor(system, settings.display)
+            global.setLayoutsFor(system, settings.layouts)
         }
     }
 
     /** Turns "custom settings for this game" on (copying the current values) or off. */
-    suspend fun setPerGame(gameId: Long, enabled: Boolean, current: GameSettings): GameSettings =
+    suspend fun setPerGame(gameId: Long, enabled: Boolean, current: GameSettings, system: GameSystem = GameSystem.MEGA_DRIVE): GameSettings =
         if (enabled) {
             val s = current.copy(perGame = true)
             gameSettings.upsert(s.toEntity(gameId))
             s
         } else {
             gameSettings.delete(gameId)
-            GameSettings(global.display, global.layouts, perGame = false)
+            GameSettings(global.displayFor(system), global.layoutsFor(system), perGame = false)
         }
 
     private fun GameSettings.toEntity(gameId: Long) = GameSettingsEntity(

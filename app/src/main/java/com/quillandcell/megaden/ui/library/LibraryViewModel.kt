@@ -9,6 +9,7 @@ import com.quillandcell.megaden.data.db.GameEntity
 import com.quillandcell.megaden.data.db.RomFolderEntity
 import com.quillandcell.megaden.data.library.ScanStatus
 import com.quillandcell.megaden.settings.ProFeature
+import com.quillandcell.megaden.rom.GameSystem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -55,8 +56,14 @@ data class LibraryUiState(
     val sort: LibrarySort = LibrarySort.TITLE,
     val view: LibraryView = LibraryView.GRID,
     val scan: ScanStatus = ScanStatus(),
+    /** The system tab shown (null = every system). */
+    val system: GameSystem? = null,
+    /** Systems that have games, with how many, in library order (the tabs). */
+    val systems: List<Pair<GameSystem, Int>> = emptyList(),
 ) {
     val hasFolders get() = folders.isNotEmpty()
+    /** Games for more than one console: show the system tabs and badges. */
+    val multiSystem get() = systems.size > 1
     /** The "Continue playing" row: only on the plain A–Z view (other sorts already put those first). */
     val showRecent get() = recent.isNotEmpty() && query.isBlank() && filter == LibraryFilter.ALL && sort == LibrarySort.TITLE
 }
@@ -102,14 +109,21 @@ class LibraryViewModel(private val app: DenApplication) : ViewModel() {
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
-    private data class Controls(val query: String, val filter: LibraryFilter, val sort: LibrarySort, val view: LibraryView)
-    private val searchAndFilter = combine(query, filter, sort, view) { q, f, so, v -> Controls(q, f, so, v) }
+    private val systemFilter = MutableStateFlow(GameSystem.entries.firstOrNull { it.name == app.globalSettings.librarySystem })
+
+    private data class Controls(val query: String, val filter: LibraryFilter, val sort: LibrarySort, val view: LibraryView, val system: GameSystem?)
+    private val searchAndFilter = combine(query, filter, sort, view, systemFilter) { q, f, so, v, sys -> Controls(q, f, so, v, sys) }
 
     val state: StateFlow<LibraryUiState> = combine(
         library.games, library.recent, library.folders, library.scanStatus, searchAndFilter,
-    ) { games, recent, folders, scan, (q, f, so, v) ->
+    ) { games, recent, folders, scan, (q, f, so, v, sys0) ->
         val needle = q.trim()
+        val counts = games.groupingBy { GameSystem.of(it.mapMode) }.eachCount()
+        val systems = GameSystem.LIBRARY_ORDER.mapNotNull { s -> counts[s]?.let { s to it } }
+        // A remembered tab whose games are all gone falls back to every system.
+        val sys = sys0?.takeIf { counts.containsKey(it) && systems.size > 1 }
         val shown = so.apply(games)
+            .filter { sys == null || GameSystem.of(it.mapMode) == sys }
             .filter { f == LibraryFilter.ALL || it.isFavorite }
             .filter {
                 needle.isEmpty() ||
@@ -118,8 +132,11 @@ class LibraryViewModel(private val app: DenApplication) : ViewModel() {
                     (it.headerTitle?.contains(needle, ignoreCase = true) ?: false)
             }
         LibraryUiState(
-            loading = false, games = shown, allGames = games, recent = recent, totalGames = games.size,
+            loading = false, games = shown, allGames = games,
+            recent = if (sys == null) recent else recent.filter { GameSystem.of(it.mapMode) == sys },
+            totalGames = games.size,
             folders = folders, query = q, filter = f, sort = so, view = v, scan = scan,
+            system = sys, systems = systems,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
 
@@ -127,6 +144,8 @@ class LibraryViewModel(private val app: DenApplication) : ViewModel() {
     fun setFilter(f: LibraryFilter) { filter.value = f }
     fun setSort(s: LibrarySort) { sort.value = s; app.globalSettings.librarySort = s.name }
     fun setView(v: LibraryView) { view.value = v; app.globalSettings.libraryView = v.name }
+    /** Library tab: one console's games, or null for all of them (remembered). */
+    fun setSystem(s: GameSystem?) { systemFilter.value = s; app.globalSettings.librarySystem = s?.name ?: "ALL" }
 
     fun addFolder(treeUri: Uri) = viewModelScope.launch {
         runCatching { library.addFolder(treeUri) }

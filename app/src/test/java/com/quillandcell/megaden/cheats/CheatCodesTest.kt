@@ -70,4 +70,17 @@ class CheatCodesTest {
         val par = CheatCodes.parse("FF0001:0000") as CheatCodes.Result.Valid
         assertEquals(CheatFormat.PRO_ACTION_REPLAY, par.format)
     }
+
+    @Test
+    fun eightBitCodes() {
+        val par = CheatCodes.parse("00c0-0010", eightBit = true) as CheatCodes.Result.Valid
+        assertEquals(listOf("00C0-0010"), par.codes)
+        assertEquals(CheatFormat.PRO_ACTION_REPLAY, par.format)
+        val gg = CheatCodes.parse("00A-12B + 00a12be6e", eightBit = true) as CheatCodes.Result.Valid
+        assertEquals(listOf("00A-12B", "00A-12B-E6E"), gg.codes)
+        assertEquals(CheatFormat.GAME_GENIE, gg.format)
+        assertTrue(CheatCodes.parse("ACLA-ATD4", eightBit = true) is CheatCodes.Result.Invalid)
+        // 8-bit codes aren't Mega Drive codes (each system checks its own formats).
+        assertTrue(CheatCodes.parse("00A-12B") is CheatCodes.Result.Invalid)
+    }
 }

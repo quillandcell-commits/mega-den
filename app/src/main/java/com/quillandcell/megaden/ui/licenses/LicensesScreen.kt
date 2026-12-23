@@ -38,13 +38,15 @@ import com.quillandcell.megaden.ui.openSafely
 /** Source code of this app (the AGPLv3 requires offering it to everyone who gets the app). */
 const val APP_SOURCE_URL = com.quillandcell.megaden.Brand.SOURCE_URL
 const val CORE_SOURCE_URL = "https://github.com/Clownacy/clownmdemu-libretro"
+const val CORE_8BIT_SOURCE_URL = "https://github.com/drhelius/Gearsystem"
 
 private data class LicenseDoc(val title: String, val asset: String)
 
 private val DOCS = listOf(
-    LicenseDoc("Third-party notices (ClownMDEmu, Oboe, AndroidX, ...)", "licenses/NOTICES.txt"),
+    LicenseDoc("Third-party notices (ClownMDEmu, Gearsystem, emu2413, Oboe, AndroidX, ...)", "licenses/NOTICES.txt"),
     LicenseDoc("GNU Affero General Public License v3 (full text)", "licenses/AGPLv3.txt"),
     LicenseDoc("GNU General Public License v3 (full text)", "licenses/GPLv3.txt"),
+    LicenseDoc("GNU Lesser General Public License v2.1 (full text)", "licenses/LGPL-2.1.txt"),
     LicenseDoc("Apache License 2.0 (full text)", "licenses/Apache-2.0.txt"),
     LicenseDoc("Cover art and game names (libretro-thumbnails, libretro-database CC BY-SA 4.0)", "licenses/cover-art-NOTICE.txt"),
 )
@@ -89,11 +91,13 @@ fun LicensesScreen(onBack: () -> Unit) {
                     Text(
                         "${com.quillandcell.megaden.Brand.NAME} is free software: you can redistribute it and/or modify it under the " +
                             "terms of the GNU Affero General Public License, version 3 or later. It is built on ClownMDEmu " +
-                            "(© Clownacy, AGPLv3+). It comes with ABSOLUTELY NO WARRANTY.",
+                            "(© Clownacy, AGPLv3+) for Mega Drive and Mega CD games, and Gearsystem (© Ignacio Sánchez, GPLv3+) " +
+                            "for Master System, Game Gear and SG-1000 games. It comes with ABSOLUTELY NO WARRANTY.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     TextButton(onClick = { uriHandler.openSafely(APP_SOURCE_URL, context) }) { Text("App source code: $APP_SOURCE_URL") }
                     TextButton(onClick = { uriHandler.openSafely(CORE_SOURCE_URL, context) }) { Text("ClownMDEmu source code: $CORE_SOURCE_URL") }
+                    TextButton(onClick = { uriHandler.openSafely(CORE_8BIT_SOURCE_URL, context) }) { Text("Gearsystem source code: $CORE_8BIT_SOURCE_URL") }
                     Text(
                         "No games, BIOS or firmware files, or box art are included. You play your own legally obtained game files.",
                         style = MaterialTheme.typography.bodySmall,

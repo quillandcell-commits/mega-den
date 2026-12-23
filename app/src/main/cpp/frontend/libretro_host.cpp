@@ -35,6 +35,17 @@ inline uint16_t xrgb8888To565(uint32_t p) {
 }
 }  // namespace
 
+void LibretroHost::blendFrames(uint16_t* now, const uint16_t* before, size_t count, int percentBefore) {
+    const int a = 100 - percentBefore, b = percentBefore;
+    for (size_t i = 0; i < count; ++i) {
+        const uint16_t n = now[i], p = before[i];
+        const int r = (((n >> 11) & 0x1F) * a + ((p >> 11) & 0x1F) * b + 50) / 100;
+        const int g = (((n >> 5) & 0x3F) * a + ((p >> 5) & 0x3F) * b + 50) / 100;
+        const int bl = ((n & 0x1F) * a + (p & 0x1F) * b + 50) / 100;
+        now[i] = static_cast<uint16_t>((r << 11) | (g << 5) | bl);
+    }
+}
+
 LibretroHost& LibretroHost::get() {
     static LibretroHost instance;
     return instance;
@@ -59,6 +70,7 @@ bool LibretroHost::openCore(const std::string& libraryPath, std::string& error) 
     api_.set_input_poll(&LibretroHost::onInputPoll);
     api_.set_input_state(&LibretroHost::onInputState);
     api_.init();
+    corePath_ = libraryPath;
     DEN_LOGI("libretro core opened: %s", libraryPath.c_str());
     return true;
 }
@@ -69,6 +81,10 @@ void LibretroHost::closeCore() {
     api_.deinit();
     api_.close();
     variables_.clear();
+    undeclared_.clear();
+    corePath_.clear();
+    romData_.clear();
+    romData_.shrink_to_fit();
 }
 
 void LibretroHost::setOption(const std::string& key, const std::string& value) {
@@ -105,7 +121,28 @@ bool LibretroHost::loadGame(const std::string& romPath, std::string& error) {
     }
     unloadGame();
     retro_game_info info{};
-    info.path = romPath.c_str();  // bsnes needs a real path (need_fullpath = true)
+    info.path = romPath.c_str();  // ClownMDEmu/bsnes read the file themselves (need_fullpath)
+    retro_system_info sys{};
+    if (api_.get_system_info) api_.get_system_info(&sys);
+    romData_.clear();
+    if (!sys.need_fullpath) {
+        // Gearsystem wants the bytes. Kept alive until the next load (libretro allows the core
+        // to keep pointing at them).
+        FILE* f = std::fopen(romPath.c_str(), "rb");
+        if (!f) {
+            error = "couldn't read the game file";
+            return false;
+        }
+        uint8_t buf[65536];
+        size_t n;
+        while ((n = std::fread(buf, 1, sizeof(buf), f)) > 0) romData_.insert(romData_.end(), buf, buf + n);
+        std::fclose(f);
+        info.data = romData_.data();
+        info.size = romData_.size();
+    }
+    // Options set just before a load (system, region, BIOS, FM unit) must be in place when the
+    // core reads them inside retro_load_game, not only from the first frame on.
+    applyOverrides();
     if (!api_.load_game(&info)) {
         error = "the core could not load this ROM";
         return false;
@@ -221,7 +258,12 @@ void LibretroHost::runFrame() {
 }
 
 void LibretroHost::reset() {
-    if (gameLoaded_) api_.reset();
+    if (!gameLoaded_) return;
+    // Options that only apply at power-on (Gearsystem: region, FM unit, BIOS) are read by the
+    // core's reset, so hand over pending changes first.
+    if (overridesPending_.load()) applyOverrides();
+    if (portDevicesPending_.load()) applyPortDevices();
+    api_.reset();
 }
 
 bool LibretroHost::flushSram() {
@@ -528,6 +570,20 @@ void LibretroHost::onVideo(const void* data, unsigned width, unsigned height, si
             }
         }
     }
+    // LCD ghosting (Game Gear screen): mix in what was on screen last frame, like the slow
+    // passive LCD did. Some games rely on it for flicker-based transparency.
+    const int blend = h.frameBlend_.load(std::memory_order_relaxed);
+    const size_t count = static_cast<size_t>(w) * hgt;
+    if (blend > 0 && h.ghostWidth_ == static_cast<int>(w) && h.ghostHeight_ == static_cast<int>(hgt)) {
+        blendFrames(dst, h.ghost_.data(), count, blend);
+    }
+    if (blend > 0) {
+        h.ghost_.assign(dst, dst + count);
+        h.ghostWidth_ = static_cast<int>(w);
+        h.ghostHeight_ = static_cast<int>(hgt);
+    } else {
+        h.ghostWidth_ = h.ghostHeight_ = 0;
+    }
     h.frames_.publish();
 }
 
@@ -582,6 +638,16 @@ int16_t LibretroHost::onInputState(unsigned port, unsigned device, unsigned /*in
                 case RETRO_DEVICE_ID_MOUSE_Y: return clamp16(h.mouseDy_.exchange(0));
                 case RETRO_DEVICE_ID_MOUSE_LEFT: return (h.mouseButtons_.load() & 1u) ? 1 : 0;
                 case RETRO_DEVICE_ID_MOUSE_RIGHT: return (h.mouseButtons_.load() & 2u) ? 1 : 0;
+                default: return 0;
+            }
+        }
+        case RETRO_DEVICE_LIGHTGUN: {  // Gearsystem's Light Phaser (aim = touch position)
+            const bool down = h.pointerDown_.load();
+            switch (id) {
+                case RETRO_DEVICE_ID_LIGHTGUN_SCREEN_X: return static_cast<int16_t>(h.pointerX_.load());
+                case RETRO_DEVICE_ID_LIGHTGUN_SCREEN_Y: return static_cast<int16_t>(h.pointerY_.load());
+                case RETRO_DEVICE_ID_LIGHTGUN_TRIGGER: return down ? 1 : 0;
+                case RETRO_DEVICE_ID_LIGHTGUN_IS_OFFSCREEN: return h.pointerOffscreen_.load() ? 1 : 0;
                 default: return 0;
             }
         }

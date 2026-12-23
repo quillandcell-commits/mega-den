@@ -9,14 +9,15 @@ package com.quillandcell.megaden.emu
  * main thread.
  */
 object NativeBridge {
-    /** File name of the emulator core library built by the :core-clownmdemu module. */
-    const val CORE_LIBRARY = "libclownmdemu_libretro.so"
+    /** The 16-bit core (:core-clownmdemu). The 8-bit one is in GameSystem (CORE_8BIT). */
+    const val CORE_LIBRARY = com.quillandcell.megaden.rom.CORE_16BIT
 
     init {
         System.loadLibrary("denfrontend")
     }
 
     // Core & game lifecycle. The String results are null on success, an error message otherwise.
+    /** Opens [coreLibrary]; if another core is open it is closed first (only between games). */
     @JvmStatic external fun nativeInit(coreLibrary: String, systemDir: String, saveDir: String): String?
     @JvmStatic external fun nativeLoadGame(romPath: String): String?
     @JvmStatic external fun nativeUnloadGame()
@@ -53,6 +54,12 @@ object NativeBridge {
 
     /** One frame of run-ahead (lower input lag, ~2x CPU). Any thread. */
     @JvmStatic external fun nativeSetRunAhead(on: Boolean)
+
+    /** LCD ghosting: percent of the previous frame mixed into each new one (0 = off). Any thread. */
+    @JvmStatic external fun nativeSetFrameBlend(percent: Int)
+
+    /** Light gun aimed off the picture. Any thread. */
+    @JvmStatic external fun nativeSetPointerOffscreen(off: Boolean)
 
     // Input: [mask] uses the PadBits bits (Mega Drive buttons on libretro bit numbers).
     @JvmStatic external fun nativeSetButtons(port: Int, mask: Int)

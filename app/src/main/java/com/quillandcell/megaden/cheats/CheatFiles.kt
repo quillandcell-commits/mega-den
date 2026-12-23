@@ -19,13 +19,13 @@ object CheatFiles {
     /** UTF-8 byte-order mark some Windows editors put at the start of text files. */
     private val BOM = 0xFEFF.toChar().toString()
 
-    fun parse(bytes: ByteArray): Result {
+    fun parse(bytes: ByteArray, eightBit: Boolean = false): Result {
         val text = bytes.toString(Charsets.UTF_8).removePrefix(BOM)
         val raw = when {
             Regex("(?m)^\\s*cheats\\s*=").containsMatchIn(text) -> retroArch(text)
-            else -> pat(text)
+            else -> pat(text, eightBit)
         }
-        val ok = raw.take(MAX_ENTRIES).filter { CheatCodes.parse(it.code) is CheatCodes.Result.Valid }
+        val ok = raw.take(MAX_ENTRIES).filter { CheatCodes.parse(it.code, eightBit) is CheatCodes.Result.Valid }
         return Result(ok, raw.size - ok.size)
     }
 
@@ -48,12 +48,12 @@ object CheatFiles {
     }
 
     /** `.pat`: "<code>[<code>...]<tab or spaces><description>". Codes come first on the line. */
-    private fun pat(text: String): List<Entry> = text.lineSequence().mapNotNull { line ->
+    private fun pat(text: String, eightBit: Boolean): List<Entry> = text.lineSequence().mapNotNull { line ->
         val t = line.trim()
         if (t.isEmpty() || t.startsWith("#") || t.startsWith(";")) return@mapNotNull null
         val code = t.substringBefore('\t').trim().substringBefore("  ").trim().let { first ->
             // "CODE Description" with a single space: take the first word if it's a code.
-            if (CheatCodes.parse(first) is CheatCodes.Result.Valid) first else t.substringBefore(' ')
+            if (CheatCodes.parse(first, eightBit) is CheatCodes.Result.Valid) first else t.substringBefore(' ')
         }
         if (code.isEmpty()) return@mapNotNull null
         val description = t.removePrefix(code).trim().ifEmpty { code }

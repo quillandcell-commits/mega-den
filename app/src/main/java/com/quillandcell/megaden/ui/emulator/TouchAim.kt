@@ -30,7 +30,8 @@ import com.quillandcell.megaden.input.AimMath
 import com.quillandcell.megaden.input.MouseTracker
 import com.quillandcell.megaden.ui.DenViewModel
 
-enum class AimMode { NONE, SUPER_SCOPE, MOUSE }
+/** SUPER_SCOPE / MOUSE: Den family heritage. LIGHT_PHASER: Master System light gun (tap = aim + shoot). */
+enum class AimMode { NONE, SUPER_SCOPE, MOUSE, LIGHT_PHASER }
 
 /**
  * Touching the game picture as a Super Scope (aim where you touch, touching = trigger) or as a
@@ -41,6 +42,8 @@ class TouchAim(private val vm: DenViewModel) {
     var mode: AimMode = AimMode.NONE
     /** Lines in the picture as shown: 224 (overscan cropped) or 239. */
     var lines: Int = 224
+    /** The blank left column is hidden (the core still counts it, so aim is shifted back). */
+    var cropLeft: Boolean = false
     /** Top-left of the game view in root coordinates. */
     var gameViewOrigin: Offset = Offset.Zero
 
@@ -76,7 +79,7 @@ class TouchAim(private val vm: DenViewModel) {
             downAt = SystemClock.uptimeMillis()
             travelled = 0f
             mouse.reset()
-            if (mode == AimMode.SUPER_SCOPE) aim(pos, rect, down = true)
+            if (mode == AimMode.SUPER_SCOPE || mode == AimMode.LIGHT_PHASER) aim(pos, rect, down = true)
             return true
         }
         if (active != id) return false
@@ -85,14 +88,14 @@ class TouchAim(private val vm: DenViewModel) {
             travelled += d.getDistance()
             last = pos
             when (mode) {
-                AimMode.SUPER_SCOPE -> picture()?.let { aim(pos, it, down = true) }
+                AimMode.SUPER_SCOPE, AimMode.LIGHT_PHASER -> picture()?.let { aim(pos, it, down = true) }
                 AimMode.MOUSE -> picture()?.let { val (dx, dy) = mouse.move(d.x, d.y, it.width); vm.addMouseMotion(dx, dy) }
                 AimMode.NONE -> Unit
             }
         } else {
             finger = null
             when (mode) {
-                AimMode.SUPER_SCOPE -> { aimDown = false; publish() }
+                AimMode.SUPER_SCOPE, AimMode.LIGHT_PHASER -> { aimDown = false; publish() }
                 AimMode.MOUSE -> if (SystemClock.uptimeMillis() - downAt < TAP_MS && travelled < TAP_SLOP_PX) {
                     // A quick tap is a left click: hold the button for a few frames.
                     tapClickUntil = SystemClock.uptimeMillis() + CLICK_MS
@@ -106,7 +109,9 @@ class TouchAim(private val vm: DenViewModel) {
     }
 
     private fun aim(pos: Offset, rect: Rect, down: Boolean) {
-        val (x, y) = AimMath.scopePoint((pos.x - rect.left) / rect.width, (pos.y - rect.top) / rect.height, lines)
+        val u = (pos.x - rect.left) / rect.width
+        val v = (pos.y - rect.top) / rect.height
+        val (x, y) = if (mode == AimMode.LIGHT_PHASER) AimMath.phaserPoint(u, v, cropLeft) else AimMath.scopePoint(u, v, lines)
         aimX = x
         aimY = y
         aimDown = down
@@ -116,6 +121,7 @@ class TouchAim(private val vm: DenViewModel) {
     private fun publish() {
         when (mode) {
             AimMode.SUPER_SCOPE -> vm.setPointer(aimX, aimY, aimDown, heldButtons)
+            AimMode.LIGHT_PHASER -> vm.setPointer(aimX, aimY, aimDown, 0)
             AimMode.MOUSE -> {
                 val tap = if (SystemClock.uptimeMillis() < tapClickUntil) 1 else 0
                 vm.setMouseButtons(heldButtons or tap)
@@ -143,7 +149,7 @@ fun AimButtons(aim: TouchAim, modifier: Modifier = Modifier) {
     val buttons = when (aim.mode) {
         AimMode.SUPER_SCOPE -> listOf("Cursor" to 1, "Turbo" to 2, "Pause" to 4)
         AimMode.MOUSE -> listOf("Left click" to 1, "Right click" to 2)
-        AimMode.NONE -> return
+        AimMode.NONE, AimMode.LIGHT_PHASER -> return
     }
     var held by remember { mutableIntStateOf(0) }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

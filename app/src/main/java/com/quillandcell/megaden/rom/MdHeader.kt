@@ -116,6 +116,13 @@ data class MdHeader(
     }
 
     companion object {
+        /** "SEGA" (or " SEGA") at $100: a plain Mega Drive cartridge dump. */
+        fun hasSegaSignature(data: ByteArray): Boolean {
+            if (data.size < 0x105) return false
+            val s = String(data, 0x100, 5, Charsets.ISO_8859_1)
+            return s.startsWith("SEGA") || s.startsWith(" SEGA")
+        }
+
         const val HEADER_START = 0x100
         const val MIN_ROM_SIZE = 0x200
 

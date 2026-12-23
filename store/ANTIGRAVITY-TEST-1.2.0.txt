@@ -1,0 +1,23 @@
+Mega Den 1.2.0 - test checklist for Antigravity
+Use ONLY the homebrew test games in app/src/test/resources/homebrew8 (never a personal game library).
+
+Install the debug build on an emulator, add the homebrew8 folder as a game folder, then check:
+
+1. Library: every file shows up - lantern_hop.sms, lantern_hop.bin, target_den.sms, pocket_lantern.gg,
+   brick_garden.sg/.sc/.mv, lantern_hop_sms.zip, pocket_lantern_gg.zip, brick_garden_sg.7z, target_den_sms.7z.
+   System chips (All / Master System / Game Gear / SG-1000) filter correctly; badges show on "All".
+2. Master System (Lantern Hop): plays, D-pad moves, buttons 1 and 2 work, Pause pauses.
+3. FM sound: Quick menu > FM sound unit on -> a music note plays; off -> game restarts, PSG only.
+4. Region: switch NTSC/PAL -> game restarts, runs at 50 Hz on PAL.
+5. Light Phaser (Target Den): turn on Light Phaser, tap the target -> HIT; tap the sky -> miss.
+6. Game Gear (Pocket Lantern): 160x144 picture, Start works, "Handheld screen" aspect,
+   LCD grid shader and LCD ghosting switch visibly change the picture.
+7. SG-1000 (Brick Garden .sg, .sc, .mv): all three boot and beep.
+8. Save state + load state, rewind (hold), fast forward - on SMS, GG and SG.
+9. Cheats: add PAR code from the test notes on Lantern Hop; it applies.
+10. Console BIOS dialog: add den_test_bios.sms as the SMS BIOS -> game boots after the BIOS screen;
+    remove it -> game boots straight away.
+11. Genesis regression: the Mega Drive homebrew demos still play exactly as before
+    (controls, save states, 6-button, region, covers, More from the Den).
+12. Switch games back and forth SMS -> Genesis -> GG: no crash, no leftover sound or picture.
+Report anything that differs, with a screenshot.

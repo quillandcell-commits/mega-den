@@ -1,0 +1,13 @@
+--- a/src/YM2413.cpp	2026-12-22 18:25:10.534535201 -0500
++++ b/src/YM2413.cpp
+@@ -83,8 +83,8 @@
+ 
+ u8 YM2413::GetSelectedRegister() const
+ {
+-    const YM2413_OPLL* context = reinterpret_cast<const YM2413_OPLL*>(YM2413GetContextPtr());
+-    return context->address;
++    // Mega Den: the YM2413 emulator is emu2413 (MIT), not the Genesis Plus GX code.
++    return YM2413GetAddress();
+ }
+ 
+ void YM2413::Tick(unsigned int clockCycles)

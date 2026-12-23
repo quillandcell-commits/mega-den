@@ -148,7 +148,7 @@ class LibraryRepository(
             resolver.openInputStream(uri) ?: throw IOException("Couldn't open $name")
         } ?: throw IOException(
             if (RomFormats.extensionOf(name) == "cue") "Add the folder that holds $name instead: a .cue needs its track files next to it"
-            else "$name isn't a supported game (.md, .gen, .bin, .smd, .zip / .7z, or a CD game as .iso / .chd)"
+            else "$name isn't a supported game (.md, .gen, .bin, .smd, .sms, .gg, .sg, .sc, .zip / .7z, or a CD game as .iso / .chd)"
         )
         val id = db.games().upsertBlocking(game)
         game.copy(id = id)

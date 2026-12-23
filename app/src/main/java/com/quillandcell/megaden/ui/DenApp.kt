@@ -57,6 +57,8 @@ fun DenApp(app: DenApplication) {
     val coversWorking by libraryVm.coversWorking.collectAsStateWithLifecycle()
     val coverMessage by libraryVm.coverMessage.collectAsStateWithLifecycle()
     var coverSettingsOpen by rememberSaveable { mutableStateOf(false) }
+    var biosOpen by rememberSaveable { mutableStateOf(false) }
+    val biosStatus by denVm.biosStatus.collectAsStateWithLifecycle()
     val familyApps = remember { DenFamily.siblingsOf(ThisDen.PACKAGE, showUnlisted = BuildConfig.DEBUG) }
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
     var cameFrom by rememberSaveable { mutableStateOf(Screen.HOME) }
@@ -129,6 +131,7 @@ fun DenApp(app: DenApplication) {
                 onHowItWorks = denVm::showWelcome,
                 onLicenses = { open(Screen.LICENSES) },
                 onCoverSettings = { coverSettingsOpen = true },
+                onBiosSettings = { biosOpen = true },
                 familyApps = familyApps,
                 familyFinds = familyFinds,
                 onDismissFamilyFind = libraryVm::dismissFamilyFind,
@@ -149,6 +152,7 @@ fun DenApp(app: DenApplication) {
                     onToggleFavorite = { libraryVm.toggleFavorite(it) },
                     onQuery = libraryVm::setQuery,
                     onFilter = libraryVm::setFilter,
+                    onSystem = libraryVm::setSystem,
                     onBootTestPattern = denVm::bootTestPattern,
                     onLicenses = { open(Screen.LICENSES) },
                     onHowItWorks = denVm::showWelcome,
@@ -201,6 +205,15 @@ fun DenApp(app: DenApplication) {
             onRefresh = libraryVm::refreshCovers,
             onClearCache = libraryVm::clearCoverCache,
             onDismiss = { coverSettingsOpen = false },
+        )
+    }
+
+    if (biosOpen && !inGame) {
+        com.quillandcell.megaden.ui.library.BiosDialog(
+            status = biosStatus,
+            onAdd = denVm::addBios,
+            onRemove = denVm::removeBios,
+            onDismiss = { biosOpen = false },
         )
     }
 

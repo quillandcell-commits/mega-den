@@ -54,7 +54,7 @@ import com.quillandcell.megaden.ui.DenViewModel
 import kotlinx.coroutines.delay
 
 /**
- * Immersive game screen: full-screen picture, Mega Drive touch controls drawn over it, and a corner
+ * Immersive game screen: full-screen picture, touch controls for the game's console drawn over it, and a corner
  * ☰ button (or Back, or a controller hotkey) for the Quick Menu. No permanent toolbar.
  */
 @Composable
@@ -95,8 +95,10 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
         }
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            // (Light guns / mouse aren't emulated by the core yet: touch never aims.)
-            aim.mode = AimMode.NONE
+            // Master System Light Phaser: tapping the picture aims and pulls the trigger.
+            // (Mega Drive light guns / mouse aren't emulated by its core.)
+            aim.mode = if (running.lightPhaser) AimMode.LIGHT_PHASER else AimMode.NONE
+            aim.cropLeft = running.display.cropOverscan
             val landscape = maxWidth > maxHeight
             val layout = running.settings.layouts.forOrientation(landscape)
             val controllerConnected = controllers.isNotEmpty()
@@ -140,6 +142,8 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
                     visible = visible,
                     diagonalAssist = running.prefs.diagonalAssist,
                     sixButton = running.sixButton,
+                    eightBit = running.system.eightBit,
+                    startLabel = running.system.startLabel,
                     haptics = running.prefs.haptics,
                     fastForwardOn = running.speed > 1,
                     rewinding = running.rewinding,
@@ -170,6 +174,8 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
                     onCancel = { editingLayout = false },
                     theme = TouchTheme.of(running.prefs.touchTheme),
                     sixButton = running.sixButton,
+                    eightBit = running.system.eightBit,
+                    startLabel = running.system.startLabel,
                 )
             }
 
@@ -211,7 +217,7 @@ fun EmulatorScreen(state: EmulatorState, vm: DenViewModel) {
     }
     val cheatGameId = running?.gameId
     if (cheatsOpen && cheatGameId != null) {
-        CheatsSheet(cheatGameId, vm, onClose = { cheatsOpen = false })
+        CheatsSheet(cheatGameId, vm, onClose = { cheatsOpen = false }, eightBit = running?.system?.eightBit == true)
     }
 }
 

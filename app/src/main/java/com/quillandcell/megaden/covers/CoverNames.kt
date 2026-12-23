@@ -9,10 +9,15 @@ import java.net.URLEncoder
  * Name lists (assets/covers, built by tools/gen_covernames.py from libretro-database, CC BY-SA 4.0):
  *  - md_names.tsv: CRC32 of the cartridge data -> No-Intro name. Exact, so it's tried first.
  *  - mcd_names.tsv: Redump names of CD games (matched by a cleaned-up file name).
+ *  - sms_names.tsv, gg_names.tsv, sg_names.tsv: CRC32 -> No-Intro name for the 8-bit systems
+ *    (same format as md_names.tsv; each has its own libretro-thumbnails collection).
  */
 object CoverNames {
     const val CART_REPO = "Sega_-_Mega_Drive_-_Genesis"
     const val CD_REPO = "Sega_-_Mega-CD_-_Sega_CD"
+    const val SMS_REPO = "Sega_-_Master_System_-_Mark_III"
+    const val GG_REPO = "Sega_-_Game_Gear"
+    const val SG_REPO = "Sega_-_SG-1000"
     private const val BASE = "https://raw.githubusercontent.com/libretro-thumbnails/"
 
     /** Cover-able picture files on the player's own storage. */
@@ -99,8 +104,11 @@ object CoverNames {
     fun thumbnailName(name: String): String = name.replace(Regex("""[&*/:`<>?\\|"]"""), "_")
 
     /** HTTPS address of a game's box art. The game's name is the only information in it. */
-    fun url(name: String, isCd: Boolean): String =
-        BASE + (if (isCd) CD_REPO else CART_REPO) + "/master/Named_Boxarts/" +
+    fun url(name: String, isCd: Boolean): String = url(name, if (isCd) CD_REPO else CART_REPO)
+
+    /** [repo]: one of the *_REPO collections (one per console). */
+    fun url(name: String, repo: String): String =
+        BASE + repo + "/master/Named_Boxarts/" +
             URLEncoder.encode(thumbnailName(name), "UTF-8").replace("+", "%20") + ".png"
 
     fun isImage(fileName: String) = fileName.substringAfterLast('.', "").lowercase() in IMAGE_EXTENSIONS

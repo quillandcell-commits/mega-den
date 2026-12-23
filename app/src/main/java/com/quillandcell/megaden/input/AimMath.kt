@@ -17,6 +17,16 @@ object AimMath {
         return toPointer(x) to toPointer(y)
     }
 
+    /**
+     * Light Phaser aim (Gearsystem, touchscreen mode): pointer units span the whole picture the
+     * core draws (256 wide). If the app hides the blank 8-pixel left column, the shown picture
+     * starts at pixel 8, so shift the aim back.
+     */
+    fun phaserPoint(u: Float, v: Float, cropLeft: Boolean, coreWidth: Int = 256): Pair<Int, Int> {
+        val x = if (cropLeft) (8f + u.coerceIn(0f, 1f) * (coreWidth - 8)) / coreWidth else u.coerceIn(0f, 1f)
+        return toPointer(x) to toPointer(v.coerceIn(0f, 1f))
+    }
+
     private fun toPointer(f: Float): Int = (f * (2 * POINTER_MAX) - POINTER_MAX).roundToInt().coerceIn(-POINTER_MAX, POINTER_MAX)
 }
 

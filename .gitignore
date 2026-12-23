@@ -58,3 +58,6 @@ store-assets/screenshots/raw/
 store-assets/shoot/backup/
 store-assets/shoot/run.status
 .claude_tmp/
+
+# Mega Den's own homebrew 8-bit test games (original, CC0)
+!app/src/test/resources/homebrew8/*

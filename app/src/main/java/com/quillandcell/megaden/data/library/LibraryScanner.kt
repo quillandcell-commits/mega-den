@@ -7,6 +7,7 @@ import com.quillandcell.megaden.rom.MdHeader
 import com.quillandcell.megaden.rom.MegaCd
 import com.quillandcell.megaden.rom.RomFormats
 import com.quillandcell.megaden.rom.RomPayload
+import com.quillandcell.megaden.rom.EightBit
 import com.quillandcell.megaden.rom.RomReader
 import com.quillandcell.megaden.rom.SaveNames
 import java.io.IOException
@@ -60,7 +61,9 @@ data class ScanResult(
 )
 
 /**
- * Finds Mega Drive / Genesis games (.md, .gen, .bin, .smd, .zip, .7z) in a folder tree and keeps the library in step with it.
+ * Finds Mega Drive / Genesis games (.md, .gen, .bin, .smd), Mega CD discs and 8-bit Master System /
+ * Game Gear / SG-1000 games (.sms, .gg, .sg, .sc, .mv), also inside .zip / .7z, in a folder tree and
+ * keeps the library in step with it.
  *
  *  * Fast rescans: files whose size and date haven't changed are not opened again.
  *  * Renamed / moved files keep their library entry (favorite, play time, save) by CRC match.
@@ -128,13 +131,12 @@ class LibraryScanner(
                     disc
                 } else {
                     val payload = tree.open(file.uri).use { RomReader.read(it, file.name) }
-                    val header = payload?.header
-                    if (payload == null || header == null) {
+                    if (payload == null || !payload.isGame) {
                         notGames++
                         if (old != null) noLongerGames += old.id
                         return@forEachIndexed
                     }
-                    Identified.Cartridge(payload, header)
+                    Identified.Cartridge(payload)
                 }
             } catch (e: IOException) {
                 unreadable += file.name
@@ -188,7 +190,7 @@ class LibraryScanner(
             return disc.create(null, file)
         }
         val payload = open().use { RomReader.read(it, file.name) } ?: return null
-        if (payload.header == null) return null
+        if (!payload.isGame) return null
         return newGame(folderId = null, file = file, payload = payload)
     }
 
@@ -198,8 +200,9 @@ class LibraryScanner(
     private sealed interface Identified {
         val crc32: Long
 
-        class Cartridge(val payload: RomPayload, val header: MdHeader) : Identified {
-            override val crc32 get() = header.crc32
+        /** A Mega Drive cartridge or an 8-bit (Master System / Game Gear / SG-1000) one. */
+        class Cartridge(val payload: RomPayload) : Identified {
+            override val crc32 get() = payload.crc32
         }
 
         class Disc(val header: MdHeader?, override val crc32: Long, val size: Long) : Identified
@@ -338,20 +341,20 @@ class LibraryScanner(
     }
 
     private fun newGame(folderId: Long?, file: DocEntry, payload: RomPayload): GameEntity {
-        val header = payload.header!!
+        val crc = payload.crc32
         return GameEntity(
             folderId = folderId,
             documentUri = file.uri,
             fileName = file.name,
             displayTitle = displayTitleOf(file.name),
-            headerTitle = header.title.ifBlank { null },
-            region = header.displayRegion.name,
-            mapMode = header.cartType.name,
-            chip = header.feature.name,
+            headerTitle = payload.header?.title?.ifBlank { null },
+            region = regionOf(payload),
+            mapMode = mapModeOf(payload),
+            chip = (payload.header?.feature ?: MdHeader.Feature.NONE).name,
             romSizeBytes = payload.bytes.size,
-            sramSizeBytes = header.sram?.sizeBytes ?: 0,
-            crc32 = header.crc32,
-            saveName = SaveNames.choose(file.name, header.crc32) { store.crcOwningSaveName(it) },
+            sramSizeBytes = payload.header?.sram?.sizeBytes ?: 0,
+            crc32 = crc,
+            saveName = SaveNames.choose(file.name, crc) { store.crcOwningSaveName(it) },
             fileSize = file.size,
             fileLastModified = file.lastModified,
             addedAt = clock(),
@@ -359,20 +362,24 @@ class LibraryScanner(
     }
 
     /** Refreshes file-derived fields, keeping id, favorite, play time and the save name. */
-    private fun GameEntity.withFileInfo(file: DocEntry, payload: RomPayload): GameEntity {
-        val header = payload.header!!
-        return copy(
-            fileName = file.name,
-            displayTitle = displayTitleOf(file.name),
-            headerTitle = header.title.ifBlank { null },
-            region = header.displayRegion.name,
-            mapMode = header.cartType.name,
-            chip = header.feature.name,
-            romSizeBytes = payload.bytes.size,
-            sramSizeBytes = header.sram?.sizeBytes ?: 0,
-            crc32 = header.crc32,
-            fileSize = file.size,
-            fileLastModified = file.lastModified,
-        )
-    }
+    private fun GameEntity.withFileInfo(file: DocEntry, payload: RomPayload): GameEntity = copy(
+        fileName = file.name,
+        displayTitle = displayTitleOf(file.name),
+        headerTitle = payload.header?.title?.ifBlank { null },
+        region = regionOf(payload),
+        mapMode = mapModeOf(payload),
+        chip = (payload.header?.feature ?: MdHeader.Feature.NONE).name,
+        romSizeBytes = payload.bytes.size,
+        sramSizeBytes = payload.header?.sram?.sizeBytes ?: 0,
+        crc32 = payload.crc32,
+        fileSize = file.size,
+        fileLastModified = file.lastModified,
+    )
+
+    /** Mega Drive: the cartridge type. 8-bit: the system (see GameSystem.mapMode). */
+    private fun mapModeOf(payload: RomPayload): String =
+        payload.eightBit?.mapMode ?: payload.header!!.cartType.name
+
+    private fun regionOf(payload: RomPayload): String =
+        (payload.header?.displayRegion ?: if (payload.eightBit != null) EightBit.displayRegion(payload.bytes) else MdHeader.DisplayRegion.UNKNOWN).name
 }
