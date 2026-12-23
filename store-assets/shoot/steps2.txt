@@ -1,6 +1,2 @@
 ﻿serial emulator-5554
-sh am force-stop com.quillandcell.megaden
-sh pm clear com.quillandcell.megaden
-sh rm -rf /sdcard/Download/MegaDen8 /sdcard/Download/MegaDenBios /sdcard/MegaDenTest
-sh rm -f /sdcard/mdshoot/*.xml
 cmd tools\build_release.bat

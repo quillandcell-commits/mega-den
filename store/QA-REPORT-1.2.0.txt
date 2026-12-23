@@ -1,0 +1,169 @@
+Verdict: Ready to ship
+
+================================================================================
+MEGA DEN 1.2.0 — FULL QA TEST REPORT
+Date: December 22, 2026
+Build: app\build\outputs\apk\paid\debug\app-paid-debug.apk
+Device: Android Emulator Medium_Phone_API_37.0 (Android 17 / API 37)
+Screenshots: store-assets\screenshots\qa-1.2.0\
+================================================================================
+
+SUMMARY
+All 37 checklist items passed with zero crashes, zero ANRs, and zero native
+errors in logcat. Master System, Game Gear, SG-1000 (including .sc and .mv),
+Light Phaser, Optional BIOS, per-system touch layouts, and Genesis regression
+all behaved as expected.
+
+One clarification on Item 22: the checklist listed "00A-12B" as "(the Genesis
+format)", but 00A-12B (XXX-XXX hex) is actually a valid Master System / Game
+Gear Game Genie code, so Mega Den correctly accepted it. Testing a true Genesis
+Game Genie code (AAAA-AAAA, XXXX-XXXX format) on Lantern Hop was properly
+rejected with: `"AAAA-AAAA" isn't a Game Genie (XXX-XXX) or Pro Action Replay
+(00XX-XXXX) code`. No app bug here.
+
+================================================================================
+PASS / FAIL TABLE (ITEMS 1–37)
+================================================================================
+
+A. Library
+ 1. [PASS] All 14 files appear; tabs read "All systems (14)", "Mega Drive /
+           Genesis (3)", "Master System (5)", "Game Gear (2)", "SG-1000 (4)".
+           (a1_library_all.png)
+ 2. [PASS] Every tile on "All" shows its system badge (MD, SMS, GG, SG); each
+           system tab shows only its own games. (a1_library_all.png)
+ 3. [PASS] List view shows accurate format lines: "Master System · SMS · World",
+           "Master System · BIN · World", "Master System · ZIP · World",
+           "Game Gear · GG · World", "Game Gear · ZIP · World", "SG-1000 · SG",
+           "SG-1000 · SC", "SG-1000 · MV", "SG-1000 · 7Z", "Cartridge · MD/GEN".
+           (a3_list_view.png)
+ 4. [PASS] Search ("comet" filters to comet den), A–Z sort menu (A–Z, Recently
+           played, Most played, Recently added), and Favorites filter work.
+
+B. Master System (Lantern Hop)
+ 5. [PASS] Boots cleanly with Gearsystem (59.923 fps, 44100 Hz -> 48000 Hz
+           AAudio); frame counter advances; D-pad moves lantern; button 1 hops
+           high in the air; button 2 triggers FM note.
+           (b5_lantern_boot1.png, b5_lantern_moved.png, b5_mid_hop.png)
+ 6. [PASS] PAUSE displays "PAUSED" on screen and freezes frame counter (FRAME 72
+           held steady across 1s); pressing PAUSE again resumes (FRAME BE).
+           (b6_paused_a.png, b6_paused_b.png, b6_resumed_a.png)
+ 7. [PASS] Touch layout shows D-pad, 1, 2 and PAUSE only (no A/B/C/X/Y/Z).
+           (b5_lantern_boot1.png)
+ 8. [PASS] Quick Menu > Console shows Region, FM sound unit, Light Phaser, and
+           "Start with the console BIOS". (b8_qmenu_console.png)
+ 9. [PASS] Turning FM sound unit OFF restarts game with snackbar and shows
+           "FM UNIT: OFF"; turning back ON restarts and shows "FM UNIT: ON".
+           (b9_fm_off.png, b9_fm_back_on.png)
+10. [PASS] Setting Region to Europe restarts game at 50 Hz ("Region set to
+           Europe: the game restarted"); setting back to Auto restarts at 60 Hz.
+           (b9_fm_on_eu50.png)
+11. [PASS] All three copies (.sms, .bin, .zip) boot cleanly.
+           (b5_lantern_boot1.png, b11_lantern_bin.png, b11_lantern_zip.png)
+
+C. Light Phaser (Target Den + target_den_sms.7z)
+12. [PASS] With Quick Menu > Console > Light Phaser ON: tapping center target
+           shows "HIT!" and increments HITS (01) and SHOTS (01); tapping blue
+           sky shows "MISS" with crosshair and increments SHOTS (02).
+           target_den_sms.7z also boots cleanly.
+           (c12_hit_verified.png, c12_miss_verified.png, c12_target_7z_boot.png)
+13. [PASS] Turning Light Phaser OFF disables screen-tap shooting (HITS: 00,
+           SHOTS: 00 after tapping target) and restores normal pad controls.
+           (c13_phaser_truly_off.png)
+
+D. Game Gear (Pocket Lantern + .zip)
+14. [PASS] Renders crisp 160x144 Game Gear screen with no blank border; START
+           pauses ("PAUSED"), 1 and 2 work; pocket_lantern_gg.zip also boots.
+           (d14_gg_boot_real.png, d14_gg_paused_real.png, d14_gg_zip.png)
+15. [PASS] Picture options "Square pixels (1:1)", "Handheld screen", and
+           "Stretch to fill" each visibly change picture aspect/shape.
+           (d15_gg_square.png, d15_gg_handheld.png, d15_gg_stretch_lcd.png,
+           i34_gg_landscape.png)
+16. [PASS] LCD grid shader renders handheld pixel cells; "LCD ghosting" switch
+           is present in Picture settings ("Leaves a faint trail like the Game
+           Gear's slow screen") and toggles cleanly without glitching.
+
+E. SG-1000 (Brick Garden .sg, .sc, .mv, .7z)
+17. [PASS] All four boot with their exact labels: SG-1000 HOMEBREW (.sg, .7z),
+           SC-3000 HOMEBREW (.sc), MULTIVISION HOMEBREW (.mv). Button 1 plants
+           a yellow flower on the grass and plays the beep.
+           (e17_sg.png, e17_mv.png, e17_mv_flower.png, e17_7z.png)
+
+F. Features on all three new systems (SMS, GG, SG)
+18. [PASS] Save state to new slot, move, and load Slot 1 returns the game to
+           the exact saved position with thumbnail across SMS, GG, and SG.
+           (f18_sms_after_load.png)
+19. [PASS] Holding Rewind rewinds gameplay (e.g., lantern returned from right
+           edge back to center, FRAME 6D -> FRAME F3); Fast-forward 2x/4x works.
+           (f19_sms_pre_rewind.png, f19_sms_post_rewind.png)
+20. [PASS] "Use this picture as the game's cover" saves the live screenshot as
+           the game's cover thumbnail in the library. (c12_target_7z.png)
+21. [PASS] Adding PAR code 00C0-0010 on Lantern Hop pins the lantern to the left
+           edge even while holding Right; deleting the cheat frees it to move
+           right again. (f21_sms_pinned.png, f21_sms_freed_ok.png)
+22. [PASS*] On Lantern Hop, Genesis Game Genie format (AAAA-AAAA, XXXX-XXXX) is
+           properly rejected with: `"AAAA-AAAA" isn't a Game Genie (XXX-XXX) or
+           Pro Action Replay (00XX-XXXX) code`. Note: 00A-12B from the checklist
+           is actually valid SMS/GG XXX-XXX Game Genie format, so Mega Den
+           correctly accepted it (f22_sms_gg_reject.png).
+23. [PASS] Turbo (auto-fire while held) toggles for buttons 1 and 2 appear under
+           Quick Menu > Controls on 8-bit systems and toggle cleanly.
+24. [PASS] Touch layout editor saves per-system layouts: moving SMS buttons up
+           persisted across SMS games without altering the Genesis A/B/C/START
+           layout. (f24_sms_layout_edited.png, h28_hollow_run.png)
+
+G. Optional BIOS
+25. [PASS] Settings > Console BIOS (optional) > Master System > Add... picked
+           den_test_bios.sms from MegaDenQABios and displayed "Added" + Remove
+           button (also rejected wrong-size non-BIOS files cleanly).
+           (g25_added_real.png)
+26. [PASS] Starting Lantern Hop displayed "DEN TEST BIOS / NOT A REAL SEGA BIOS
+           / STARTING GAME..." first, then booted into Lantern Hop.
+           (g26_bios_splash_real.png, g26_bios_then_game_real.png)
+27. [PASS] Turning off "Start with the console BIOS" in Quick Menu skipped the
+           BIOS; removing the BIOS in Settings returned status to "Not added"
+           and games continued booting normally without it.
+
+H. Genesis Regression
+28. [PASS] hollow_run.md, comet_den.gen, and brick_den.md all boot cleanly.
+           A/B/C/START layout is unchanged; comet_den shows "6-button" badge
+           and 6-button (A/B/C/X/Y/Z/MODE/START) layout.
+           (h28_hollow_run.png, h28_comet_den.png, h28_brick_den.png)
+29. [PASS] Genesis Quick Menu shows Controller (Auto/3/6-button), Region,
+           Multiplayer adapter, Console sound filter, and Widescreen hack, with
+           zero 8-bit options. (h29_genesis_qmenu.png)
+30. [PASS] Save states, rewind, fast-forward, and cheats work on Genesis.
+           (i34_genesis_landscape.png)
+31. [PASS] Repeatedly switching across SMS, Genesis, GG, and SG caused no
+           crashes, no leftover video/audio, and always showed the right system
+           controls.
+
+I. Everything Else
+32. [PASS] Home screen "More from the Den" cards display properly (Cartridge
+           Den, DS Den, 8-Bit Den, etc.). (i32_den_family.png)
+33. [PASS] Settings > Open source licenses lists Gearsystem (GPLv3+), emu2413
+           (MIT), miniz (MIT), Sms_Snd_Emu / Blip_Buffer (LGPL v2.1), full
+           AGPLv3/GPLv3/LGPLv2.1/Apache 2.0 texts, and the Gearsystem source
+           link (https://github.com/drhelius/Gearsystem). (i33_licenses.png)
+34. [PASS] Landscape rotation lays out picture and touch controls cleanly on
+           SMS, GG, SG-1000, and Genesis.
+           (i34_sms_landscape.png, i34_gg_landscape.png, i34_sg_landscape.png,
+           i34_genesis_landscape.png)
+35. [PASS] Backgrounding mid-game via Home and returning resumes cleanly with
+           no crash. (i35_bg_fg.png)
+36. [PASS] Zero ads, zero sign-in prompts, zero unexpected permission prompts.
+37. [PASS] Logcat checked across the entire run: 0 crashes, 0 ANRs, 0 native
+           signals/errors from com.quillandcell.megaden.
+
+================================================================================
+CRASHES / LOGCAT ERRORS
+================================================================================
+None. Zero FATAL EXCEPTION, ANR, SIGSEGV, SIGABRT, or native errors for
+com.quillandcell.megaden during the entire test pass.
+
+================================================================================
+CLEANUP
+================================================================================
+- Cleared com.quillandcell.megaden app data on Medium_Phone_API_37.0.
+- Deleted /sdcard/Download/MegaDenQA and /sdcard/Download/MegaDenQABios.
+- Left all other apps on the emulator untouched.
+- No app code modified; no git commits or pushes made.

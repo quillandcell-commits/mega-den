@@ -30,7 +30,7 @@ foreach ($line in Get-Content (Join-Path $here 'steps2.txt')) {
   switch ($cmd) {
     'serial' { $script:serial = $rest; A shell mkdir -p /sdcard/mdshoot }
     'probe' { foreach ($s in ($rest -split ' ')) { L "--- $s"; RunAdb @('-s',$s,'emu','avd','name') 15; RunAdb @('-s',$s,'shell','getprop sys.boot_completed; pm list packages quillandcell; dumpsys package com.quillandcell.megaden | grep -E \"versionCode|versionName\"') 20 } }
-    'cmd' { $o = Join-Path $raw 'cmd_out.txt'; Push-Location $proj; & cmd.exe /c ('"' + (Join-Path $proj $rest) + '" > "' + $o + '" 2>&1'); L "cmd exit $LASTEXITCODE"; Pop-Location }
+    'cmd' { $o = Join-Path $raw 'cmd_out2.txt'; Push-Location $proj; & cmd.exe /c ('"' + (Join-Path $proj $rest) + '" > "' + $o + '" 2>&1'); L "cmd exit $LASTEXITCODE"; Pop-Location }
     'install' { A install -r (Join-Path $proj $rest) }
     'sh'   { A shell $rest }
     'wait' { Start-Sleep -Milliseconds ([int]([double]$rest * 1000)) }

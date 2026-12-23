@@ -26,11 +26,11 @@ class DenFamilyTest {
 
     @Test
     fun wholeDenFamilyIsShownInRelease() {
-        assertEquals(7, DenFamily.apps.size)
-        assertEquals(7, com.quillandcell.megaden.den.DenFamily.APPS.size)
+        assertEquals(8, DenFamily.apps.size)
+        assertEquals(8, com.quillandcell.megaden.den.DenFamily.APPS.size)
         val shown = DenFamily.siblingsOf(self).map { it.packageName }.toSet()
         for (pkg in listOf("com.quillandcell.cartridgeden", "com.quillandcell.dsden", "com.quillandcell.eightbitden", "com.quillandcell.bitden",
-                "com.quillandcell.den64", "com.quillandcell.discden")) {
+                "com.quillandcell.den64", "com.quillandcell.discden", "com.quillandcell.portableden")) {
             assertTrue("$pkg should be shown", pkg in shown)
         }
         assertTrue(com.quillandcell.megaden.den.DenFamily.APPS.all { it.listed })

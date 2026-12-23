@@ -7,8 +7,118 @@
 #include <cstdio>
 #include <cstring>
 
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <cstdlib>
+#include <string>
+
 #include "den_log.h"
 #include "state_file.h"
+
+// ------------------------------------------------------------------------------------------
+// File access for the cores (libretro VFS v1).
+// Mega CD discs are handed to the core as links to /proc/self/fd/N (the file-picker grant).
+// Android does not let a process re-open such a file through that link, so the core's own
+// fopen() fails. Here a link to /proc/self/fd/N is opened by dup()ing the descriptor instead,
+// and reads use pread() at our own position (the duplicate shares its offset with the original).
+// ------------------------------------------------------------------------------------------
+struct retro_vfs_file_handle {
+    int fd = -1;
+    int64_t pos = 0;
+    std::string path;
+};
+
+namespace {
+int fdBehindLink(const char* path) {
+    char target[64];
+    const ssize_t n = readlink(path, target, sizeof(target) - 1);
+    if (n <= 0) return -1;
+    target[n] = 0;
+    static const char kPrefix[] = "/proc/self/fd/";
+    if (std::strncmp(target, kPrefix, sizeof(kPrefix) - 1) != 0) return -1;
+    char* end = nullptr;
+    const long fd = std::strtol(target + sizeof(kPrefix) - 1, &end, 10);
+    return (end && *end == 0 && fd >= 0) ? static_cast<int>(fd) : -1;
+}
+
+const char* RETRO_CALLCONV vfsGetPath(retro_vfs_file_handle* h) { return h ? h->path.c_str() : nullptr; }
+
+retro_vfs_file_handle* RETRO_CALLCONV vfsOpen(const char* path, unsigned mode, unsigned /*hints*/) {
+    if (!path) return nullptr;
+    int fd = -1;
+    const unsigned rw = mode & RETRO_VFS_FILE_ACCESS_READ_WRITE;
+    if (rw == RETRO_VFS_FILE_ACCESS_READ) {
+        const int linked = fdBehindLink(path);
+        fd = linked >= 0 ? fcntl(linked, F_DUPFD_CLOEXEC, 0) : -1;
+        if (fd < 0) fd = open(path, O_RDONLY | O_CLOEXEC);
+    } else {
+        int flags = O_CLOEXEC | O_CREAT;
+        flags |= (rw == RETRO_VFS_FILE_ACCESS_WRITE) ? O_WRONLY : O_RDWR;
+        if (!(mode & RETRO_VFS_FILE_ACCESS_UPDATE_EXISTING)) flags |= O_TRUNC;
+        fd = open(path, flags, 0644);
+    }
+    if (fd < 0) return nullptr;
+    auto* h = new retro_vfs_file_handle();
+    h->fd = fd;
+    h->path = path;
+    return h;
+}
+
+int RETRO_CALLCONV vfsClose(retro_vfs_file_handle* h) {
+    if (!h) return -1;
+    const int r = close(h->fd);
+    delete h;
+    return r == 0 ? 0 : -1;
+}
+
+int64_t RETRO_CALLCONV vfsSize(retro_vfs_file_handle* h) {
+    struct stat st {};
+    if (!h || fstat(h->fd, &st) != 0) return -1;
+    return st.st_size;
+}
+
+int64_t RETRO_CALLCONV vfsTell(retro_vfs_file_handle* h) { return h ? h->pos : -1; }
+
+int64_t RETRO_CALLCONV vfsSeek(retro_vfs_file_handle* h, int64_t offset, int whence) {
+    if (!h) return -1;
+    int64_t base = 0;
+    if (whence == RETRO_VFS_SEEK_POSITION_CURRENT) base = h->pos;
+    else if (whence == RETRO_VFS_SEEK_POSITION_END) base = vfsSize(h);
+    if (base < 0 || base + offset < 0) return -1;
+    h->pos = base + offset;
+    return h->pos;
+}
+
+int64_t RETRO_CALLCONV vfsRead(retro_vfs_file_handle* h, void* s, uint64_t len) {
+    if (!h) return -1;
+    auto* out = static_cast<char*>(s);
+    uint64_t done = 0;
+    while (done < len) {
+        const ssize_t n = pread(h->fd, out + done, static_cast<size_t>(len - done), h->pos + static_cast<int64_t>(done));
+        if (n < 0) return done ? static_cast<int64_t>(done) : -1;
+        if (n == 0) break;
+        done += static_cast<uint64_t>(n);
+    }
+    h->pos += static_cast<int64_t>(done);
+    return static_cast<int64_t>(done);
+}
+
+int64_t RETRO_CALLCONV vfsWrite(retro_vfs_file_handle* h, const void* s, uint64_t len) {
+    if (!h) return -1;
+    const ssize_t n = pwrite(h->fd, s, static_cast<size_t>(len), h->pos);
+    if (n < 0) return -1;
+    h->pos += n;
+    return n;
+}
+
+int RETRO_CALLCONV vfsFlush(retro_vfs_file_handle* h) { return h ? 0 : -1; }
+int RETRO_CALLCONV vfsRemove(const char* path) { return path && unlink(path) == 0 ? 0 : -1; }
+int RETRO_CALLCONV vfsRename(const char* from, const char* to) { return from && to && std::rename(from, to) == 0 ? 0 : -1; }
+
+retro_vfs_interface kVfs = {vfsGetPath, vfsOpen, vfsClose, vfsSize, vfsTell, vfsSeek, vfsRead, vfsWrite, vfsFlush, vfsRemove, vfsRename};
+}  // namespace
 
 namespace den {
 
@@ -476,6 +586,13 @@ const char* LibretroHost::variableValue(const char* key) {
 bool LibretroHost::onEnvironment(unsigned cmd, void* data) {
     LibretroHost& h = get();
     switch (cmd) {
+        case RETRO_ENVIRONMENT_GET_VFS_INTERFACE: {
+            auto* info = static_cast<retro_vfs_interface_info*>(data);
+            if (!info || info->required_interface_version > 1) return false;
+            info->required_interface_version = 1;
+            info->iface = &kVfs;
+            return true;
+        }
         case RETRO_ENVIRONMENT_GET_LOG_INTERFACE:
             static_cast<retro_log_callback*>(data)->log = &LibretroHost::onLog;
             return true;

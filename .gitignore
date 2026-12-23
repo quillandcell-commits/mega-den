@@ -61,3 +61,4 @@ store-assets/shoot/run.status
 
 # Mega Den's own homebrew 8-bit test games (original, CC0)
 !app/src/test/resources/homebrew8/*
+!app/src/test/resources/formats/*

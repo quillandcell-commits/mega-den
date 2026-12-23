@@ -51,6 +51,14 @@ class EightBitTest {
     }
 
     @Test
+    fun romFilesAreListedOnlyWithASegaHeader() {
+        assertTrue(RomFormats.isRom("game.rom"))
+        assertEquals(GameSystem.MASTER_SYSTEM, RomPayload("game.rom", cart(4)).eightBit)
+        assertTrue(RomPayload("game.rom", cart(4)).isGame)
+        assertFalse("a .rom for another console", RomPayload("msx.rom", ByteArray(0x8000)).isGame)
+    }
+
+    @Test
     fun regionsAndCopierHeaders() {
         assertEquals(MdHeader.DisplayRegion.JAPAN, EightBit.displayRegion(cart(3)))
         assertEquals(MdHeader.DisplayRegion.WORLD, EightBit.displayRegion(cart(4)))

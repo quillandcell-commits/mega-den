@@ -6,9 +6,9 @@ object RomFormats {
      * Mega Drive / Genesis cartridge dumps (.smd and .md interleaved copier dumps are converted
      * by [RomNormalizer]; .68k and .sgd are rarer names for the same plain data), plus the 8-bit
      * cartridges: .sms Master System, .gg Game Gear, .sg / .sc / .mv SG-1000 family ([EightBit]).
-     * A .bin can be either: its header decides.
+     * A .bin or .rom can be either: its header decides (a .rom without a Sega header is not listed).
      */
-    val ROM_EXTENSIONS = setOf("md", "gen", "bin", "smd", "68k", "sgd") + EightBit.EXTENSIONS.keys
+    val ROM_EXTENSIONS = setOf("md", "gen", "bin", "smd", "68k", "sgd", "rom") + EightBit.EXTENSIONS.keys
     val ARCHIVE_EXTENSIONS = setOf("zip", "7z")
 
     /** RAR archives aren't opened (see docs/DECISIONS.md): the library explains instead. */
