@@ -4,7 +4,14 @@ Upload: release\Mega Den 1.2.0.aab   (signed with segaden.jks, SHA1 starts A2:3C
 Do NOT upload Mega Den 1.1.0.aab - 1.2.0 replaces it and includes everything from it.
 
 APP NAME (unchanged): Mega Den: Genesis Emulator
-SHORT DESCRIPTION (unchanged)
+SHORT DESCRIPTION (en-US, NEW - now names all four systems):
+Genesis, Mega CD, Master System & Game Gear emulator. Bring your own games.
+
+PHONE SCREENSHOTS (NEW): replace all 8 with the files in
+store-assets\screenshots\store_1.2.0\ (01_hero ... 08_crt), in that order.
+New: 02_library, 03_8bit (Master System), 04_handheld (Game Gear); hero now says
+"8- and 16-bit" and lists the 8-bit file types. All homebrew, no commercial art.
+Same screenshots for every language.
 
 DATA SAFETY: no change from the 1.1.0 answers. No new permissions
 (INTERNET was already added in 1.1.0 for optional cover art).
@@ -13,45 +20,44 @@ DATA SAFETY: no change from the 1.1.0 answers. No new permissions
 RELEASE NOTES (paste the whole block into "Release notes")
 ---------------------------------------------------------------------
 <en-US>
-New: Master System, Game Gear and SG-1000 games, with save states, rewind, cheats, FM sound, Light Phaser and a true 160×144 Game Gear screen. Also new: one library for every system (or a tab per console), grid and list views, search, sorting and automatic cover art. Covers are optional: only game names are sent, to fetch pictures.
+New: Master System, Game Gear and SG-1000 games, with save states, rewind, cheats, FM sound, Light Phaser and a true 160×144 Game Gear screen. Also new: one library for every system (or a tab per console), grid and list views, search, sorting and automatic cover art. Covers are optional: only game names are sent, to fetch pictures. Fixed: Mega CD discs now open on newer Android versions.
 </en-US>
 <es-ES>
-Novedades: juegos de Master System, Game Gear y SG-1000, con estados de guardado, rebobinado, trucos, sonido FM, Light Phaser y la pantalla real de 160×144 de Game Gear. Además: una biblioteca para todos los sistemas (o una pestaña por consola), vista de cuadrícula o lista, búsqueda, orden y portadas automáticas. Las portadas son opcionales: solo se envía el nombre del juego.
+Novedades: juegos de Master System, Game Gear y SG-1000, con estados de guardado, rebobinado, trucos, sonido FM, Light Phaser y la pantalla real de 160×144 de Game Gear. Además: una biblioteca para todos los sistemas (o una pestaña por consola), vista de cuadrícula o lista, búsqueda, orden y portadas automáticas. Las portadas son opcionales: solo se envía el nombre del juego. Corregido: los discos de Mega CD ya se abren en Android reciente.
 </es-ES>
 <es-419>
-Novedades: juegos de Master System, Game Gear y SG-1000, con estados de guardado, rebobinado, trucos, sonido FM, Light Phaser y la pantalla real de 160×144 de Game Gear. Además: una biblioteca para todos los sistemas (o una pestaña por consola), vista de cuadrícula o lista, búsqueda, orden y portadas automáticas. Las portadas son opcionales: solo se envía el nombre del juego.
+Novedades: juegos de Master System, Game Gear y SG-1000, con estados de guardado, rebobinado, trucos, sonido FM, Light Phaser y la pantalla real de 160×144 de Game Gear. Además: una biblioteca para todos los sistemas (o una pestaña por consola), vista de cuadrícula o lista, búsqueda, orden y portadas automáticas. Las portadas son opcionales: solo se envía el nombre del juego. Corregido: los discos de Mega CD ya se abren en Android reciente.
 </es-419>
 <es-US>
-Novedades: juegos de Master System, Game Gear y SG-1000, con estados de guardado, rebobinado, trucos, sonido FM, Light Phaser y la pantalla real de 160×144 de Game Gear. Además: una biblioteca para todos los sistemas (o una pestaña por consola), vista de cuadrícula o lista, búsqueda, orden y portadas automáticas. Las portadas son opcionales: solo se envía el nombre del juego.
+Novedades: juegos de Master System, Game Gear y SG-1000, con estados de guardado, rebobinado, trucos, sonido FM, Light Phaser y la pantalla real de 160×144 de Game Gear. Además: una biblioteca para todos los sistemas (o una pestaña por consola), vista de cuadrícula o lista, búsqueda, orden y portadas automáticas. Las portadas son opcionales: solo se envía el nombre del juego. Corregido: los discos de Mega CD ya se abren en Android reciente.
 </es-US>
 <pt-BR>
-Novidades: jogos de Master System, Game Gear e SG-1000, com save states, rebobinar, cheats, som FM, Light Phaser e a tela real de 160×144 do Game Gear. E mais: uma biblioteca para todos os sistemas (ou uma aba por console), grade ou lista, busca, ordenação e capas automáticas. As capas são opcionais: só o nome do jogo é enviado.
+Novidades: jogos de Master System, Game Gear e SG-1000, com save states, rebobinar, cheats, som FM, Light Phaser e a tela real de 160×144 do Game Gear. E mais: uma biblioteca para todos os sistemas (ou uma aba por console), grade ou lista, busca, ordenação e capas automáticas. As capas são opcionais: só o nome do jogo é enviado. Corrigido: discos de Mega CD agora abrem no Android mais recente.
 </pt-BR>
 <fr-FR>
-Nouveau : jeux Master System, Game Gear et SG-1000, avec sauvegardes d'état, retour arrière, codes de triche, son FM, Light Phaser et le vrai écran 160×144 de la Game Gear. Aussi : une bibliothèque pour tous les systèmes (ou un onglet par console), grille ou liste, recherche, tri et jaquettes automatiques. Les jaquettes sont facultatives : seul le nom du jeu est envoyé.
+Nouveau : jeux Master System, Game Gear et SG-1000, avec sauvegardes d'état, retour arrière, codes de triche, son FM, Light Phaser et le vrai écran 160×144 de la Game Gear. Aussi : une bibliothèque pour tous les systèmes (ou un onglet par console), grille ou liste, recherche, tri et jaquettes automatiques. Les jaquettes sont facultatives : seul le nom du jeu est envoyé. Corrigé : les disques Mega CD s'ouvrent sur les Android récents.
 </fr-FR>
 <de-DE>
-Neu: Spiele für Master System, Game Gear und SG-1000 mit Spielständen, Zurückspulen, Cheats, FM-Sound, Light Phaser und dem echten 160×144-Bildschirm des Game Gear. Außerdem: eine Bibliothek für alle Systeme (oder ein Tab pro Konsole), Raster oder Liste, Suche, Sortierung und automatische Cover. Cover sind optional: Nur der Spielname wird gesendet.
+Neu: Spiele für Master System, Game Gear und SG-1000 mit Spielständen, Zurückspulen, Cheats, FM-Sound, Light Phaser und dem echten 160×144-Bildschirm des Game Gear. Außerdem: eine Bibliothek für alle Systeme (oder ein Tab pro Konsole), Raster oder Liste, Suche, Sortierung und automatische Cover. Cover sind optional: Nur der Spielname wird gesendet. Behoben: Mega-CD-Discs öffnen sich jetzt auch auf neuem Android.
 </de-DE>
 <it-IT>
-Novità: giochi Master System, Game Gear e SG-1000, con salvataggi di stato, riavvolgimento, trucchi, suono FM, Light Phaser e il vero schermo 160×144 del Game Gear. Inoltre: una libreria per tutti i sistemi (o una scheda per console), griglia o elenco, ricerca, ordinamento e copertine automatiche. Le copertine sono facoltative: viene inviato solo il nome del gioco.
+Novità: giochi Master System, Game Gear e SG-1000, con salvataggi di stato, riavvolgimento, trucchi, suono FM, Light Phaser e il vero schermo 160×144 del Game Gear. Inoltre: una libreria per tutti i sistemi (o una scheda per console), griglia o elenco, ricerca, ordinamento e copertine automatiche. Le copertine sono facoltative: viene inviato solo il nome del gioco. Corretto: i dischi Mega CD ora si aprono su Android recenti.
 </it-IT>
 <ja-JP>
-新機能：マスターシステム、ゲームギア、SG-1000のゲームに対応（ステートセーブ、巻き戻し、チート、FM音源、ライトフェイザー、ゲームギア本来の160×144画面）。さらに、全システム共通のライブラリ（機種別タブも可）、グリッド／リスト表示、検索、並べ替え、カバーアートの自動取得。カバーは任意で、送信されるのはゲーム名だけです。
+新機能：マスターシステム、ゲームギア、SG-1000のゲームに対応（ステートセーブ、巻き戻し、チート、FM音源、ライトフェイザー、ゲームギア本来の160×144画面）。さらに、全システム共通のライブラリ（機種別タブも可）、グリッド／リスト表示、検索、並べ替え、カバーアートの自動取得。カバーは任意で、送信されるのはゲーム名だけです。修正：新しいAndroidでメガCDのディスクが開けない問題。
 </ja-JP>
 <ko-KR>
-새 기능: 마스터 시스템, 게임 기어, SG-1000 게임 지원(세이브 스테이트, 되감기, 치트, FM 사운드, 라이트 페이저, 게임 기어 본래의 160×144 화면). 또한 모든 시스템을 위한 라이브러리(기종별 탭 가능), 격자/목록 보기, 검색, 정렬, 자동 커버 아트. 커버는 선택 사항이며 게임 이름만 전송됩니다.
+새 기능: 마스터 시스템, 게임 기어, SG-1000 게임 지원(세이브 스테이트, 되감기, 치트, FM 사운드, 라이트 페이저, 게임 기어 본래의 160×144 화면). 또한 모든 시스템을 위한 라이브러리(기종별 탭 가능), 격자/목록 보기, 검색, 정렬, 자동 커버 아트. 커버는 선택 사항이며 게임 이름만 전송됩니다. 수정: 최신 Android에서 메가 CD 디스크가 열리지 않던 문제.
 </ko-KR>
 <id>
-Baru: game Master System, Game Gear, dan SG-1000, dengan save state, rewind, cheat, suara FM, Light Phaser, dan layar asli Game Gear 160×144. Juga baru: satu pustaka untuk semua sistem (atau tab per konsol), tampilan kisi atau daftar, pencarian, pengurutan, dan sampul otomatis. Sampul bersifat opsional: hanya nama game yang dikirim.
+Baru: game Master System, Game Gear, dan SG-1000, dengan save state, rewind, cheat, suara FM, Light Phaser, dan layar asli Game Gear 160×144. Juga baru: satu pustaka untuk semua sistem (atau tab per konsol), tampilan kisi atau daftar, pencarian, pengurutan, dan sampul otomatis. Sampul bersifat opsional: hanya nama game yang dikirim. Diperbaiki: disk Mega CD kini terbuka di Android terbaru.
 </id>
 <tr-TR>
-Yeni: Master System, Game Gear ve SG-1000 oyunları; kayıt durumları, geri sarma, hileler, FM ses, Light Phaser ve gerçek 160×144 Game Gear ekranıyla. Ayrıca: tüm sistemler için tek kütüphane (veya konsol başına sekme), ızgara ya da liste görünümü, arama, sıralama ve otomatik kapak resimleri. Kapaklar isteğe bağlıdır: yalnızca oyun adı gönderilir.
+Yeni: Master System, Game Gear ve SG-1000 oyunları; kayıt durumları, geri sarma, hileler, FM ses, Light Phaser ve gerçek 160×144 Game Gear ekranıyla. Ayrıca: tüm sistemler için tek kütüphane (veya konsol başına sekme), ızgara ya da liste görünümü, arama, sıralama ve otomatik kapak resimleri. Kapaklar isteğe bağlıdır: yalnızca oyun adı gönderilir. Düzeltildi: Mega CD diskleri yeni Android sürümlerinde açılıyor.
 </tr-TR>
 <pl-PL>
-Nowość: gry na Master System, Game Gear i SG-1000 z zapisami stanu, przewijaniem, kodami, dźwiękiem FM, Light Phaserem i prawdziwym ekranem 160×144 Game Gear. Do tego: jedna biblioteka dla wszystkich systemów (lub karta dla każdej konsoli), siatka lub lista, wyszukiwanie, sortowanie i automatyczne okładki. Okładki są opcjonalne: wysyłana jest tylko nazwa gry.
+Nowość: gry na Master System, Game Gear i SG-1000 z zapisami stanu, przewijaniem, kodami, dźwiękiem FM, Light Phaserem i prawdziwym ekranem 160×144 Game Gear. Do tego: jedna biblioteka dla wszystkich systemów (lub karta dla każdej konsoli), siatka lub lista, wyszukiwanie, sortowanie i automatyczne okładki. Okładki są opcjonalne: wysyłana jest tylko nazwa gry. Naprawiono: płyty Mega CD otwierają się na nowszym Androidzie.
 </pl-PL>
-
 ---------------------------------------------------------------------
 FULL DESCRIPTION - English (en-US)
 ---------------------------------------------------------------------
@@ -95,7 +101,7 @@ Mega Den store listing translations
 
 === Spanish (Spain) – es-ES ===
 App name: Mega Den: Emulador Mega Drive
-Short description: Emulador de Mega Drive con mando real de 6 botones. Juega tus propios juegos.
+Short description: Emulador de Mega Drive, Mega CD, Master System y Game Gear. Usa tus juegos.
 Full description:
 Mega Den ejecuta tus propios archivos de juegos de Mega Drive / Genesis (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Ahora también con juegos de 8 bits de Master System, Game Gear y SG-1000, gracias al motor Gearsystem. Una sola compra, todo incluido. La aplicación está en inglés.
 
@@ -119,7 +125,7 @@ Genesis, Mega Drive, Master System, Game Gear y SG-1000 son marcas comerciales d
 
 === Portuguese (Brazil) – pt-BR ===
 App name: Mega Den: Emulador Mega Drive
-Short description: Emulador de Mega Drive com controle real de 6 botões. Use seus próprios jogos.
+Short description: Emulador de Mega Drive, Mega CD, Master System e Game Gear. Use seus jogos.
 Full description:
 Mega Den roda seus próprios arquivos de jogos de Mega Drive / Genesis (16 bits), incluindo os jogos do acessório de CD, com o motor de código aberto ClownMDEmu. Agora também com jogos de 8 bits de Master System, Game Gear e SG-1000, com o motor Gearsystem. Uma única compra, tudo incluído. O app está em inglês.
 
@@ -143,7 +149,7 @@ Dúvidas? support@quillandcell.com (em inglês).
 
 === French (France) – fr-FR ===
 App name: Mega Den: Émulateur Mega Drive
-Short description: Émulateur Mega Drive avec une vraie manette 6 boutons. Pour vos propres jeux.
+Short description: Émulateur Mega Drive, Mega CD, Master System et Game Gear. Vos propres jeux.
 Full description:
 Mega Den fait tourner vos propres fichiers de jeux Mega Drive / Genesis (16 bits), y compris les jeux de l'extension CD, grâce au moteur open source ClownMDEmu. Et désormais les jeux 8 bits Master System, Game Gear et SG-1000, avec le moteur Gearsystem. Un seul achat, tout est inclus. L'application est en anglais.
 
@@ -167,7 +173,7 @@ Des questions ? support@quillandcell.com (en anglais).
 
 === German – de-DE ===
 App name: Mega Den: Mega-Drive-Emulator
-Short description: Mega-Drive-Emulator mit echtem 6-Tasten-Pad. Für deine eigenen Spiele.
+Short description: Emulator für Mega Drive, Mega-CD, Master System und Game Gear. Deine Spiele.
 Full description:
 Mega Den spielt deine eigenen Mega Drive / Genesis-Spieldateien (16 Bit), auch Spiele für das CD-Zusatzgerät, mit der Open-Source-Engine ClownMDEmu. Jetzt auch mit 8-Bit-Spielen für Master System, Game Gear und SG-1000, dank der Engine Gearsystem. Ein Kauf, alles inklusive. Die App ist auf Englisch.
 
@@ -191,7 +197,7 @@ Fragen? support@quillandcell.com (auf Englisch).
 
 === Italian – it-IT ===
 App name: Mega Den: Emulatore Mega Drive
-Short description: Emulatore Mega Drive con un vero pad a 6 tasti. Per i tuoi giochi.
+Short description: Emulatore Mega Drive, Mega CD, Master System e Game Gear. I tuoi giochi.
 Full description:
 Mega Den esegue i tuoi file di giochi Mega Drive / Genesis (16 bit), compresi i giochi per l'accessorio CD, con il motore open source ClownMDEmu. Ora anche con i giochi a 8 bit di Master System, Game Gear e SG-1000, grazie al motore Gearsystem. Un solo acquisto, tutto incluso. L'app è in inglese.
 
@@ -215,7 +221,7 @@ Domande? support@quillandcell.com (in inglese).
 
 === Japanese – ja-JP ===
 App name: Mega Den: メガドライブエミュ
-Short description: 本物の6ボタンパッドを備えたメガドライブエミュレーター。自分のゲームで遊べます。
+Short description: メガドライブ、メガCD、マスターシステム、ゲームギアのエミュレーター。自分のゲームで。
 Full description:
 Mega Denは、所有しているメガドライブ/Genesis（16ビット）のゲームファイルを遊べるエミュレーターです。さらに、Gearsystemエンジンでマスターシステム、ゲームギア、SG-1000の8ビットゲームにも対応しました。CD周辺機器用のゲームにも対応し、オープンソースのClownMDEmuエンジンを使用しています。一度の購入ですべての機能が使えます。アプリは英語です。
 
@@ -239,7 +245,7 @@ Genesis、メガドライブ、マスターシステム、ゲームギア、SG-1
 
 === Korean – ko-KR ===
 App name: Mega Den: 메가 드라이브 에뮬
-Short description: 진짜 6버튼 패드를 갖춘 메가 드라이브 에뮬레이터. 내 게임 파일로 플레이하세요.
+Short description: 메가 드라이브, 메가 CD, 마스터 시스템, 게임 기어 에뮬레이터. 내 게임 파일로 플레이.
 Full description:
 Mega Den은 직접 소유한 메가 드라이브 / Genesis(16비트) 게임 파일을 실행하는 에뮬레이터로, CD 주변기기용 게임도 지원하며 오픈 소스 ClownMDEmu 엔진을 사용합니다. 이제 Gearsystem 엔진으로 마스터 시스템, 게임 기어, SG-1000의 8비트 게임도 실행합니다. 한 번 구매로 모든 기능을 이용할 수 있습니다. 앱은 영어로 되어 있습니다.
 
@@ -263,7 +269,7 @@ Genesis, Mega Drive, Master System, Game Gear, SG-1000은 Sega의 상표입니�
 
 === Indonesian – id ===
 App name: Mega Den: Emulator Mega Drive
-Short description: Emulator Mega Drive dengan pad 6 tombol sungguhan. Mainkan game milikmu sendiri.
+Short description: Emulator Mega Drive, Mega CD, Master System & Game Gear. Pakai game milikmu.
 Full description:
 Mega Den menjalankan file game Mega Drive / Genesis (16-bit) milikmu sendiri, termasuk game untuk aksesori CD, dengan mesin open source ClownMDEmu. Kini juga menjalankan game 8-bit Master System, Game Gear, dan SG-1000 dengan mesin Gearsystem. Sekali beli, semua fitur langsung tersedia. Aplikasi ini berbahasa Inggris.
 
@@ -287,7 +293,7 @@ Ada pertanyaan? support@quillandcell.com (dalam bahasa Inggris).
 
 === Turkish – tr-TR ===
 App name: Mega Den: Mega Drive Emülatörü
-Short description: Gerçek 6 tuşlu pede sahip Mega Drive emülatörü. Kendi oyunlarınızla oynayın.
+Short description: Mega Drive, Mega CD, Master System ve Game Gear emülatörü. Kendi oyunlarınla.
 Full description:
 Mega Den, kendi Mega Drive / Genesis (16 bit) oyun dosyalarınızı, CD eklentisi oyunları dahil, açık kaynaklı ClownMDEmu motoruyla çalıştırır. Artık Gearsystem motoruyla Master System, Game Gear ve SG-1000 8 bit oyunları da çalışıyor. Tek satın alma, her şey dahil. Uygulama İngilizcedir.
 
@@ -311,7 +317,7 @@ Sorularınız mı var? support@quillandcell.com (İngilizce).
 
 === Polish – pl-PL ===
 App name: Mega Den: Emulator Mega Drive
-Short description: Emulator Mega Drive z prawdziwym padem 6-przyciskowym. Graj we własne gry.
+Short description: Emulator Mega Drive, Mega CD, Master System i Game Gear. Twoje własne gry.
 Full description:
 Mega Den uruchamia Twoje własne pliki gier Mega Drive / Genesis (16 bitów), także gry na dodatek CD, dzięki silnikowi open source ClownMDEmu. Teraz także gry 8-bitowe na Master System, Game Gear i SG-1000 dzięki silnikowi Gearsystem. Jeden zakup, wszystko w cenie. Aplikacja jest po angielsku.
 
@@ -335,7 +341,7 @@ Pytania? support@quillandcell.com (po angielsku).
 
 === Spanish (Latin America) – es-419 ===
 App name: Mega Den: Emulador Mega Drive
-Short description: Emulador de Mega Drive con control real de 6 botones. Usa tus propios juegos.
+Short description: Emulador de Genesis, Mega CD, Master System y Game Gear. Usa tus juegos.
 Full description:
 Mega Den ejecuta tus propios archivos de juegos de Mega Drive / Genesis (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Ahora también con juegos de 8 bits de Master System, Game Gear y SG-1000, gracias al motor Gearsystem. Una sola compra, todo incluido. La app está en inglés.
 
@@ -359,7 +365,7 @@ Genesis, Mega Drive, Master System, Game Gear y SG-1000 son marcas comerciales d
 
 === Spanish (United States) – es-US ===
 App name: Mega Den: Emulador de Genesis
-Short description: Emulador de Genesis con control real de 6 botones. Usa tus propios juegos.
+Short description: Emulador de Genesis, Mega CD, Master System y Game Gear. Usa tus juegos.
 Full description:
 Mega Den ejecuta tus propios archivos de juegos de Genesis / Mega Drive (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Ahora también con juegos de 8 bits de Master System, Game Gear y SG-1000, gracias al motor Gearsystem. Una sola compra, todo incluido. La app está en inglés.
 

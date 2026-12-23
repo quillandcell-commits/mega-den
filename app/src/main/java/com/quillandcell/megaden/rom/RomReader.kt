@@ -14,6 +14,8 @@ import java.util.zip.ZipInputStream
 class RomPayload(val romName: String, rawBytes: ByteArray) {
     /** Master System / Game Gear / SG-1000, or null for a Mega Drive cartridge. */
     val eightBit: GameSystem? = EightBit.detect(romName, rawBytes)
+        // A .bin / .rom dump with a 512-byte copier header keeps its "TMR SEGA" header 512 bytes later.
+        ?: EightBit.stripCopierHeader(rawBytes).let { if (it.size != rawBytes.size) EightBit.detect(romName, it) else null }
     private val normalized =
         if (eightBit != null) RomNormalizer.Result(EightBit.stripCopierHeader(rawBytes), RomNormalizer.Layout.PLAIN)
         else RomNormalizer.normalize(rawBytes, romName)

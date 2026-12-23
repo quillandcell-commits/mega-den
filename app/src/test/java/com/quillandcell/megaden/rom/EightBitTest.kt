@@ -56,6 +56,10 @@ class EightBitTest {
         assertEquals(GameSystem.MASTER_SYSTEM, RomPayload("game.rom", cart(4)).eightBit)
         assertTrue(RomPayload("game.rom", cart(4)).isGame)
         assertFalse("a .rom for another console", RomPayload("msx.rom", ByteArray(0x8000)).isGame)
+        // A copier header in front (512 bytes) still finds the TMR SEGA header, and is stripped.
+        val withCopier = ByteArray(512) + cart(4)
+        assertEquals(GameSystem.MASTER_SYSTEM, RomPayload("game.rom", withCopier).eightBit)
+        assertEquals(0x8000, RomPayload("game.rom", withCopier).bytes.size)
     }
 
     @Test

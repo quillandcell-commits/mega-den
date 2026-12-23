@@ -1,0 +1,159 @@
+Ready to ship
+
+Mega Den 1.2.0 (post-fix verification, commit 9d3a748 vs 6e35f93)
+Package: com.quillandcell.megaden
+Tested on: Medium_Phone_API_37.0 (Android 17 emulator)
+Build tested: app\build\outputs\apk\paid\debug\app-paid-debug.apk
+Screenshots saved in: store-assets\screenshots\qa-1.2.0-b\
+
+================================================================================
+PART 1: CODE REVIEW (git diff 6e35f93 HEAD)
+================================================================================
+
+Summary: Zero must-fix blockers. Two should-fix hardening items in the new VFS
+file layer and five nitpicks across the reviewed files.
+
+1. Libretro VFS file layer (app\src\main\cpp\frontend\libretro_host.cpp)
+   Reviewed lines 20-120 and RETRO_ENVIRONMENT_GET_VFS_INTERFACE (line 587).
+   - File-descriptor leaks: CLEAN. dupFdForProcLink() uses fcntl(F_DUPFD_CLOEXEC),
+     returns -1 on invalid paths or dup failure before allocating VfsFile, and
+     vfsClose() always closes h->fd and deletes the struct.
+   - Write-mode flags: CLEAN. Uses O_WRONLY/O_RDWR with O_CREAT, and omits
+     O_TRUNC when RETRO_VFS_FILE_ACCESS_UPDATE_EXISTING is set, matching the
+     libretro VFS v1 specification.
+   - Cartridge loading & battery saves (.srm): CLEAN. Cartridge .srm saves still
+     use state_file.cpp (unaffected), and Mega CD backup RAM writes go through
+     the VFS write path cleanly.
+
+   Findings:
+   [should-fix] app\src\main\cpp\frontend\libretro_host.cpp:76, 99, 110
+                (and app\src\main\cpp\CMakeLists.txt)
+     32-bit (armeabi-v7a) 64-bit offset truncation: CMakeLists.txt does not
+     define -D_FILE_OFFSET_BITS=64, and vfsSize/vfsRead/vfsWrite call fstat(),
+     pread(), and pwrite() instead of fstat64()/pread64()/pwrite64(). On 32-bit
+     Android (armeabi-v7a), off_t is 32-bit signed (max 2 GiB), so any int64_t
+     offset above 2 GiB would be silently truncated. Real Mega CD discs are
+     <= 700 MB so this does not break Sega CD images today, but switching to
+     64-bit syscalls or defining _FILE_OFFSET_BITS=64 is good hygiene.
+
+   [should-fix] app\src\main\cpp\frontend\libretro_host.cpp:99-100, 108-114
+     Missing EINTR retry and partial-write loop: vfsRead() returns -1 or a
+     short read if pread() is interrupted by EINTR instead of retrying.
+     vfsWrite() issues a single pwrite() without looping on EINTR or partial
+     writes, which can return fewer bytes than requested on slow storage.
+
+   [nitpick] app\src\main\cpp\frontend\libretro_host.cpp:84-92
+     vfsSeek() unknown whence fallback: if a caller passes an unrecognized
+     seekPosition value, it silently falls through to base = 0 (SEEK_SET)
+     instead of returning -1.
+
+2. .rom scanning (app\src\main\java\com\quillandcell\megaden\rom\RomFormats.kt,
+   GameSystem.kt, RomReader.kt, LibraryScanner.kt)
+   Reviewed header gating: .rom files are only accepted if EightBit.detect()
+   finds a Master System / Game Gear "TMR SEGA" header (with region nibble 3..7)
+   or MdHeader.parse() finds a Genesis "SEGA" header at 0x100.
+
+   Findings:
+   [nitpick] app\src\main\java\com\quillandcell\megaden\rom\RomReader.kt:16
+     EightBit.detect() runs on rawBytes before stripCopierHeader(), so an 8-bit
+     .rom file with a 512-byte copier header would not match at 0x7FF0/0x3FF0/
+     0x1FF0. Uncommon in practice, and standard headerless .rom files work.
+
+   [nitpick] app\src\main\java\com\quillandcell\megaden\library\LibraryScanner.kt:111
+     Oversized >10 MB pre-skip only checks .bin, not .rom. Oversized .rom files
+     still fail safely via readLimited() without crashing, they are just counted
+     as unreadable instead of skipped as non-games.
+
+3. Den family / Portable Den (den\DenFamily.kt, family\DenFamily.kt,
+   AndroidManifest.xml, den_icon_portableden_*.xml, res\raw\keep.xml,
+   DenFamilyTest.kt)
+   Checked name ("Portable Den"), package ("com.quillandcell.portableden"),
+   Play link, <queries> manifest entry, vector drawables, and keep.xml rules:
+   all consistent and properly wired.
+
+   Findings:
+   [nitpick] app\src\main\java\com\quillandcell\megaden\den\DenFamily.kt:169
+     (verified visually in 08_portable_den_card.png)
+     Portable Den's tagline ("Plays your .iso, .cso and .chd handheld games")
+     wraps to 3 lines on the 148dp Home card, so the last word ("games") is
+     clipped off by setLines(2). Shortening the tagline slightly (e.g. "Plays
+     .iso, .cso and .chd handheld games") would fit cleanly on 2 lines.
+
+   [nitpick] app\src\test\java\com\quillandcell\megaden\family\DenFamilyTest.kt
+     findsTheSisterAppForAFile() does not yet include an assertion for a .cso
+     file resolving to Portable Den.
+
+4. Homebrew Mega CD test disc (tools\testcd\)
+   Reviewed README.txt, cd.ld, crt0cd.s, main.c, make_disc.py, and sp.s.
+   CLEAN: 100% clean-room CC0 code by Quill and Cell LLC. Contains zero Sega
+   code, zero BIOS, and zero security block (only the standard plain-text
+   "SEGADISCSYSTEM  " / "SEGA MEGA DRIVE " header identifiers required for
+   disc detection).
+
+================================================================================
+PART 2: EMULATOR QA RESULTS
+================================================================================
+
+#  | Test Item                                              | Result | Evidence / Screenshots
+---|--------------------------------------------------------|--------|-------------------------------------------------
+1  | Library shows exact 8 games; den_cd_test.bin hidden    | PASS   | 01_library_grid.png, 01_library_list.png
+2  | All 8 formats boot & play (.7z, .zip, .bin, .smd,      | PASS   | 02_brick_7z.png, 02_comet_zip.png,
+   | Mega CD .chd/.iso/.cue w/ counter + PAD, SMS .rom)     |        | 02_gem_bin.png, 02_hollow_smd.png,
+   |                                                        |        | 02_cd_chd_pad.png, 02_cd_iso_pad.png,
+   |                                                        |        | 02_cd_cue.png, 02_lantern_rom.png
+3  | Mega CD save state, load state, rewind, fast-forward,  | PASS   | 03_cd_after_load.png, 03_cd_after_ff.png,
+   | quit/reopen, and auto-resume                           |        | 03_cd_after_rewind.png, 03_cd_pre_resume.png,
+   |                                                        |        | 03_cd_autoresume_verified.png
+4  | Loose .chd outside "Mega CD" folder not listed;        | PASS   | 04_05_library_top.png, 04_05_library_bottom.png,
+   | Settings > "Open a single game file" opens it as CD    |        | 04_single_file_chd.png
+5  | lantern_copy.rom listed; 32 KB zero fake.rom ignored   | PASS   | 04_05_library_top.png, 04_05_library_bottom.png
+6  | Genesis homebrew play, quit, reopen after VFS change   | PASS   | 06_genesis_before_quit.png,
+   | (no data loss, no crash)                               |        | 06_genesis_after_reopen.png
+7  | Quick regression on homebrew8\ & demos\ (SMS, Light    | PASS   | 07_reg_gg.png, 07_reg_sg1000.png,
+   | Phaser, Game Gear, SG-1000, Genesis) — no regressions  |        | 07_reg_target_sms.png, 02_comet_zip.png
+8  | Home "More from the Den": Portable Den icon/tagline    | PASS   | 08_portable_den_card.png,
+   | shown; tapping opens Google Play Store                 |        | 08_portable_den_play.png (see tagline nitpick)
+9  | Mega CD rotate to landscape & back; background/resume  | PASS   | 09_cd_landscape.png, 09_cd_bg_fg.png
+10 | Logcat clean (no crashes, ANRs, or native errors)      | PASS   | Verified via adb logcat -d *:E
+
+Notes on specific checks:
+- Item 2: All three Mega CD disc formats (.chd, .iso, .cue) booted cleanly to
+  "DEN CD TEST DISC" with a live running frame counter and responsive PAD line
+  (e.g. "---R----" and "U--R----" on D-pad input).
+- Item 3: Fast-forward jumped at 4x (FRAME 000172 -> 000683 in 2s); rewind
+  moved frames backwards cleanly (FRAME 000683 -> 000518); manual save/load
+  slot 1 restored cleanly ("Loaded slot 1"); quitting at FRAME 000358 and
+  tapping Resume on Home restored with "Resumed where you left off" at
+  FRAME 000533.
+- Item 7: Spot-checked Pocket Lantern (Game Gear 160x144 + START layout),
+  Brick Garden (SG-1000 + PAUSE layout), Target Den (SMS Light Phaser),
+  Lantern Hop (SMS), and Genesis 3-button and 6-button demos. Everything
+  behaved identically to the previous QA pass with no regressions.
+- Item 8: Portable Den appeared in "More from the Den" with its custom handheld
+  house icon and "Get it" button, and tapping it launched Google Play Store
+  (com.android.vending). Only minor visual issue is the 2-line tagline clip
+  noted in Part 1.
+
+================================================================================
+FAILURES
+================================================================================
+
+None (10/10 PASS).
+
+================================================================================
+LOGCAT SUMMARY
+================================================================================
+
+Zero crashes, zero ANRs, zero tombstones, zero JNI errors, and zero Oboe/AAudio
+errors from com.quillandcell.megaden across the entire test session.
+The only error-level log lines referencing the package were standard Android 17
+system messages ("AppOps: attributionTag not declared") and expected channel
+disposal during test-script force-stops.
+
+================================================================================
+CLEANUP
+================================================================================
+
+- Cleared Mega Den app data (pm clear com.quillandcell.megaden).
+- Deleted /sdcard/Download/MegaDenQA2 and temporary screenshot/UI dump files.
+- Restored emulator auto-rotation; left all other apps untouched.

@@ -95,7 +95,7 @@ object DenFamily {
             packageName = "com.quillandcell.portableden",
             name = "Portable Den",
             badge = "Handheld",
-            tagline = "Plays your .iso, .cso and .chd handheld games",
+            tagline = "Plays your .iso, .cso and .chd games",
             color = 0xFF2F7FA8,
             extensions = setOf("cso"), // .iso / .chd / .pbp are shared with disc systems: not counted
             listed = true,

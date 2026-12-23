@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -23,6 +24,8 @@
 // Android does not let a process re-open such a file through that link, so the core's own
 // fopen() fails. Here a link to /proc/self/fd/N is opened by dup()ing the descriptor instead,
 // and reads use pread() at our own position (the duplicate shares its offset with the original).
+// The 64-bit calls (pread64 / pwrite64 / fstat64) keep offsets right on 32-bit phones too, and
+// interrupted or partial reads and writes are retried.
 // ------------------------------------------------------------------------------------------
 struct retro_vfs_file_handle {
     int fd = -1;
@@ -74,9 +77,9 @@ int RETRO_CALLCONV vfsClose(retro_vfs_file_handle* h) {
 }
 
 int64_t RETRO_CALLCONV vfsSize(retro_vfs_file_handle* h) {
-    struct stat st {};
-    if (!h || fstat(h->fd, &st) != 0) return -1;
-    return st.st_size;
+    struct stat64 st {};
+    if (!h || fstat64(h->fd, &st) != 0) return -1;
+    return static_cast<int64_t>(st.st_size);
 }
 
 int64_t RETRO_CALLCONV vfsTell(retro_vfs_file_handle* h) { return h ? h->pos : -1; }
@@ -86,6 +89,7 @@ int64_t RETRO_CALLCONV vfsSeek(retro_vfs_file_handle* h, int64_t offset, int whe
     int64_t base = 0;
     if (whence == RETRO_VFS_SEEK_POSITION_CURRENT) base = h->pos;
     else if (whence == RETRO_VFS_SEEK_POSITION_END) base = vfsSize(h);
+    else if (whence != RETRO_VFS_SEEK_POSITION_START) return -1;
     if (base < 0 || base + offset < 0) return -1;
     h->pos = base + offset;
     return h->pos;
@@ -96,8 +100,12 @@ int64_t RETRO_CALLCONV vfsRead(retro_vfs_file_handle* h, void* s, uint64_t len) 
     auto* out = static_cast<char*>(s);
     uint64_t done = 0;
     while (done < len) {
-        const ssize_t n = pread(h->fd, out + done, static_cast<size_t>(len - done), h->pos + static_cast<int64_t>(done));
-        if (n < 0) return done ? static_cast<int64_t>(done) : -1;
+        const ssize_t n = pread64(h->fd, out + done, static_cast<size_t>(len - done), static_cast<off64_t>(h->pos + static_cast<int64_t>(done)));
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            if (done) break;
+            return -1;
+        }
         if (n == 0) break;
         done += static_cast<uint64_t>(n);
     }
@@ -107,10 +115,20 @@ int64_t RETRO_CALLCONV vfsRead(retro_vfs_file_handle* h, void* s, uint64_t len) 
 
 int64_t RETRO_CALLCONV vfsWrite(retro_vfs_file_handle* h, const void* s, uint64_t len) {
     if (!h) return -1;
-    const ssize_t n = pwrite(h->fd, s, static_cast<size_t>(len), h->pos);
-    if (n < 0) return -1;
-    h->pos += n;
-    return n;
+    const auto* in = static_cast<const char*>(s);
+    uint64_t done = 0;
+    while (done < len) {
+        const ssize_t n = pwrite64(h->fd, in + done, static_cast<size_t>(len - done), static_cast<off64_t>(h->pos + static_cast<int64_t>(done)));
+        if (n < 0) {
+            if (errno == EINTR) continue;
+            if (done) break;
+            return -1;
+        }
+        if (n == 0) break;
+        done += static_cast<uint64_t>(n);
+    }
+    h->pos += static_cast<int64_t>(done);
+    return static_cast<int64_t>(done);
 }
 
 int RETRO_CALLCONV vfsFlush(retro_vfs_file_handle* h) { return h ? 0 : -1; }

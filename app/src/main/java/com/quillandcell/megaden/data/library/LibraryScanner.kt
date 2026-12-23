@@ -110,8 +110,9 @@ class LibraryScanner(
             onProgress(index + 1)
             val old = byUri[file.uri]
             if (old != null && old.fileSize == file.size && old.fileLastModified == file.lastModified) return@forEachIndexed
-            // .bin is also the disc-image extension (hundreds of MB): never read those.
-            if (RomFormats.extensionOf(file.name) == "bin" && file.size > RomFormats.MAX_ROM_BYTES) {
+            // .bin is also the disc-image extension (hundreds of MB), and .rom is used by many other
+            // systems: never read an oversized one.
+            if (RomFormats.extensionOf(file.name) in setOf("bin", "rom") && file.size > RomFormats.MAX_ROM_BYTES) {
                 notGames++
                 if (old != null) noLongerGames += old.id
                 return@forEachIndexed

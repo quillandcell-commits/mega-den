@@ -1,2 +1,7 @@
 ﻿serial emulator-5554
+sh am force-stop com.quillandcell.megaden
+sh pm clear com.quillandcell.megaden
+sh rm -rf /sdcard/Download/MegaDenShots
+sh am broadcast -a com.android.systemui.demo -e command exit
+sh cmd uimode night no
 cmd tools\build_release.bat

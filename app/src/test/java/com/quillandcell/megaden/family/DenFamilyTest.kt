@@ -57,6 +57,8 @@ class DenFamilyTest {
         assertEquals("com.quillandcell.den64", DenFamily.siblingFor("kart.z64", self)?.packageName)
         assertEquals("com.quillandcell.bitden", DenFamily.siblingFor("Chrono.sfc", self)?.packageName)
         assertEquals("com.quillandcell.eightbitden", DenFamily.siblingFor("Quest.nes", self)?.packageName)
+        assertEquals("com.quillandcell.portableden", DenFamily.siblingFor("Quest.cso", self)?.packageName)
+        assertNull("shared with disc systems", DenFamily.siblingFor("Quest.iso", self))
         assertNull(DenFamily.siblingFor("Sonic.md", self)) // our own files
         assertNull(DenFamily.siblingFor("Streets.GEN", self))
         assertNull(DenFamily.siblingFor("Disc.bin", self)) // ambiguous: never counted

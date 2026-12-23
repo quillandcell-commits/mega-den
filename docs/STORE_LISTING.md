@@ -9,7 +9,7 @@ Google Play free trial (create it as a **Game**), cheaper than MD.emu with more 
 **App name (30):** `Mega Den: Genesis Emulator`
 
 **Short description (80):**
-`Genesis / Mega Drive emulator with a real 6-button pad. Bring your own games.`  (live text may differ slightly; rule: no "no ads", "free", "sale", price or "limited time" in title or short description)
+`Genesis, Mega CD, Master System & Game Gear emulator. Bring your own games.`  (live text may differ slightly; rule: no "no ads", "free", "sale", price or "limited time" in title or short description)
 
 **Full description:**
 

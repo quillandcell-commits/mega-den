@@ -2,7 +2,7 @@ Mega Den store listing translations
 
 === Spanish (Spain) – es-ES ===
 App name: Mega Den: Emulador Mega Drive
-Short description: Emulador de Mega Drive con mando real de 6 botones. Juega tus propios juegos.
+Short description: Emulador de Mega Drive, Mega CD, Master System y Game Gear. Usa tus juegos.
 Full description:
 Mega Den ejecuta tus propios archivos de juegos de Mega Drive / Genesis (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Ahora también con juegos de 8 bits de Master System, Game Gear y SG-1000, gracias al motor Gearsystem. Una sola compra, todo incluido. La aplicación está en inglés.
 
@@ -26,7 +26,7 @@ Genesis, Mega Drive, Master System, Game Gear y SG-1000 son marcas comerciales d
 
 === Portuguese (Brazil) – pt-BR ===
 App name: Mega Den: Emulador Mega Drive
-Short description: Emulador de Mega Drive com controle real de 6 botões. Use seus próprios jogos.
+Short description: Emulador de Mega Drive, Mega CD, Master System e Game Gear. Use seus jogos.
 Full description:
 Mega Den roda seus próprios arquivos de jogos de Mega Drive / Genesis (16 bits), incluindo os jogos do acessório de CD, com o motor de código aberto ClownMDEmu. Agora também com jogos de 8 bits de Master System, Game Gear e SG-1000, com o motor Gearsystem. Uma única compra, tudo incluído. O app está em inglês.
 
@@ -50,7 +50,7 @@ Dúvidas? support@quillandcell.com (em inglês).
 
 === French (France) – fr-FR ===
 App name: Mega Den: Émulateur Mega Drive
-Short description: Émulateur Mega Drive avec une vraie manette 6 boutons. Pour vos propres jeux.
+Short description: Émulateur Mega Drive, Mega CD, Master System et Game Gear. Vos propres jeux.
 Full description:
 Mega Den fait tourner vos propres fichiers de jeux Mega Drive / Genesis (16 bits), y compris les jeux de l'extension CD, grâce au moteur open source ClownMDEmu. Et désormais les jeux 8 bits Master System, Game Gear et SG-1000, avec le moteur Gearsystem. Un seul achat, tout est inclus. L'application est en anglais.
 
@@ -74,7 +74,7 @@ Des questions ? support@quillandcell.com (en anglais).
 
 === German – de-DE ===
 App name: Mega Den: Mega-Drive-Emulator
-Short description: Mega-Drive-Emulator mit echtem 6-Tasten-Pad. Für deine eigenen Spiele.
+Short description: Emulator für Mega Drive, Mega-CD, Master System und Game Gear. Deine Spiele.
 Full description:
 Mega Den spielt deine eigenen Mega Drive / Genesis-Spieldateien (16 Bit), auch Spiele für das CD-Zusatzgerät, mit der Open-Source-Engine ClownMDEmu. Jetzt auch mit 8-Bit-Spielen für Master System, Game Gear und SG-1000, dank der Engine Gearsystem. Ein Kauf, alles inklusive. Die App ist auf Englisch.
 
@@ -98,7 +98,7 @@ Fragen? support@quillandcell.com (auf Englisch).
 
 === Italian – it-IT ===
 App name: Mega Den: Emulatore Mega Drive
-Short description: Emulatore Mega Drive con un vero pad a 6 tasti. Per i tuoi giochi.
+Short description: Emulatore Mega Drive, Mega CD, Master System e Game Gear. I tuoi giochi.
 Full description:
 Mega Den esegue i tuoi file di giochi Mega Drive / Genesis (16 bit), compresi i giochi per l'accessorio CD, con il motore open source ClownMDEmu. Ora anche con i giochi a 8 bit di Master System, Game Gear e SG-1000, grazie al motore Gearsystem. Un solo acquisto, tutto incluso. L'app è in inglese.
 
@@ -122,7 +122,7 @@ Domande? support@quillandcell.com (in inglese).
 
 === Japanese – ja-JP ===
 App name: Mega Den: メガドライブエミュ
-Short description: 本物の6ボタンパッドを備えたメガドライブエミュレーター。自分のゲームで遊べます。
+Short description: メガドライブ、メガCD、マスターシステム、ゲームギアのエミュレーター。自分のゲームで。
 Full description:
 Mega Denは、所有しているメガドライブ/Genesis（16ビット）のゲームファイルを遊べるエミュレーターです。さらに、Gearsystemエンジンでマスターシステム、ゲームギア、SG-1000の8ビットゲームにも対応しました。CD周辺機器用のゲームにも対応し、オープンソースのClownMDEmuエンジンを使用しています。一度の購入ですべての機能が使えます。アプリは英語です。
 
@@ -146,7 +146,7 @@ Genesis、メガドライブ、マスターシステム、ゲームギア、SG-1
 
 === Korean – ko-KR ===
 App name: Mega Den: 메가 드라이브 에뮬
-Short description: 진짜 6버튼 패드를 갖춘 메가 드라이브 에뮬레이터. 내 게임 파일로 플레이하세요.
+Short description: 메가 드라이브, 메가 CD, 마스터 시스템, 게임 기어 에뮬레이터. 내 게임 파일로 플레이.
 Full description:
 Mega Den은 직접 소유한 메가 드라이브 / Genesis(16비트) 게임 파일을 실행하는 에뮬레이터로, CD 주변기기용 게임도 지원하며 오픈 소스 ClownMDEmu 엔진을 사용합니다. 이제 Gearsystem 엔진으로 마스터 시스템, 게임 기어, SG-1000의 8비트 게임도 실행합니다. 한 번 구매로 모든 기능을 이용할 수 있습니다. 앱은 영어로 되어 있습니다.
 
@@ -170,7 +170,7 @@ Genesis, Mega Drive, Master System, Game Gear, SG-1000은 Sega의 상표입니�
 
 === Indonesian – id ===
 App name: Mega Den: Emulator Mega Drive
-Short description: Emulator Mega Drive dengan pad 6 tombol sungguhan. Mainkan game milikmu sendiri.
+Short description: Emulator Mega Drive, Mega CD, Master System & Game Gear. Pakai game milikmu.
 Full description:
 Mega Den menjalankan file game Mega Drive / Genesis (16-bit) milikmu sendiri, termasuk game untuk aksesori CD, dengan mesin open source ClownMDEmu. Kini juga menjalankan game 8-bit Master System, Game Gear, dan SG-1000 dengan mesin Gearsystem. Sekali beli, semua fitur langsung tersedia. Aplikasi ini berbahasa Inggris.
 
@@ -194,7 +194,7 @@ Ada pertanyaan? support@quillandcell.com (dalam bahasa Inggris).
 
 === Turkish – tr-TR ===
 App name: Mega Den: Mega Drive Emülatörü
-Short description: Gerçek 6 tuşlu pede sahip Mega Drive emülatörü. Kendi oyunlarınızla oynayın.
+Short description: Mega Drive, Mega CD, Master System ve Game Gear emülatörü. Kendi oyunlarınla.
 Full description:
 Mega Den, kendi Mega Drive / Genesis (16 bit) oyun dosyalarınızı, CD eklentisi oyunları dahil, açık kaynaklı ClownMDEmu motoruyla çalıştırır. Artık Gearsystem motoruyla Master System, Game Gear ve SG-1000 8 bit oyunları da çalışıyor. Tek satın alma, her şey dahil. Uygulama İngilizcedir.
 
@@ -218,7 +218,7 @@ Sorularınız mı var? support@quillandcell.com (İngilizce).
 
 === Polish – pl-PL ===
 App name: Mega Den: Emulator Mega Drive
-Short description: Emulator Mega Drive z prawdziwym padem 6-przyciskowym. Graj we własne gry.
+Short description: Emulator Mega Drive, Mega CD, Master System i Game Gear. Twoje własne gry.
 Full description:
 Mega Den uruchamia Twoje własne pliki gier Mega Drive / Genesis (16 bitów), także gry na dodatek CD, dzięki silnikowi open source ClownMDEmu. Teraz także gry 8-bitowe na Master System, Game Gear i SG-1000 dzięki silnikowi Gearsystem. Jeden zakup, wszystko w cenie. Aplikacja jest po angielsku.
 
@@ -242,7 +242,7 @@ Pytania? support@quillandcell.com (po angielsku).
 
 === Spanish (Latin America) – es-419 ===
 App name: Mega Den: Emulador Mega Drive
-Short description: Emulador de Mega Drive con control real de 6 botones. Usa tus propios juegos.
+Short description: Emulador de Genesis, Mega CD, Master System y Game Gear. Usa tus juegos.
 Full description:
 Mega Den ejecuta tus propios archivos de juegos de Mega Drive / Genesis (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Ahora también con juegos de 8 bits de Master System, Game Gear y SG-1000, gracias al motor Gearsystem. Una sola compra, todo incluido. La app está en inglés.
 
@@ -266,7 +266,7 @@ Genesis, Mega Drive, Master System, Game Gear y SG-1000 son marcas comerciales d
 
 === Spanish (United States) – es-US ===
 App name: Mega Den: Emulador de Genesis
-Short description: Emulador de Genesis con control real de 6 botones. Usa tus propios juegos.
+Short description: Emulador de Genesis, Mega CD, Master System y Game Gear. Usa tus juegos.
 Full description:
 Mega Den ejecuta tus propios archivos de juegos de Genesis / Mega Drive (16 bits), incluidos los juegos del accesorio de CD, con el motor de código abierto ClownMDEmu. Ahora también con juegos de 8 bits de Master System, Game Gear y SG-1000, gracias al motor Gearsystem. Una sola compra, todo incluido. La app está en inglés.
 
